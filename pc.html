@@ -1,0 +1,1741 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>予約管理システム公開版</title>
+<style>
+:root{
+  --bg:#f4f5f7; --surface:#ffffff; --surface2:#eef0f4; --ink:#17202e; --sub:#5b6575;
+  --line:#dde1e8; --navy:#16283f; --navy-ink:#ffffff; --teal:#0d7a6f; --teal-soft:#e2f2ef;
+  --amber:#e9a800; --lesson-bg:#fff3c2; --lesson-line:#e3b505; --lesson-ink:#6d5200;
+  --red:#c0392b; --red-soft:#fdecea; --green:#1e7d46; --green-soft:#e6f4ec;
+  --radius:14px; --shadow:0 1px 3px rgba(20,30,50,.07),0 6px 20px rgba(20,30,50,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#10141b; --surface:#1a2029; --surface2:#232b37; --ink:#eef1f6; --sub:#a7b0bf;
+    --line:#2e3745; --navy:#dbe7f5; --navy-ink:#12233a; --teal:#3ec6b4; --teal-soft:#173a36;
+    --lesson-bg:#4a3d0d; --lesson-line:#c99a06; --lesson-ink:#ffe08a;
+    --red:#ff8a7a; --red-soft:#452320; --green:#6fd598; --green-soft:#1d3a2a;
+    --shadow:none;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Yu Gothic","Noto Sans JP",sans-serif;
+  line-height:1.65; font-size:15px;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:1060px;margin:0 auto;padding:20px 16px 64px}
+
+/* header */
+.head{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 18px;margin:6px 0 4px}
+.head .brand{font-size:12.5px;letter-spacing:.14em;color:var(--sub);font-weight:700}
+.head h1{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;font-size:30px;margin:2px 0 0;line-height:1.25;font-weight:700}
+.head .lead{color:var(--sub);margin:6px 0 0;font-size:14px}
+.mode-pill{margin-left:auto;display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;
+  border:1px solid var(--line);background:var(--surface);font-size:12.5px;font-weight:700;color:var(--sub)}
+.mode-pill .dot{width:9px;height:9px;border-radius:50%;background:var(--amber)}
+.mode-pill.live .dot{background:var(--green)}
+
+/* tabs */
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 16px}
+.tabs button{min-height:42px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);
+  background:var(--surface);font-weight:700;font-size:14px;color:var(--sub)}
+.tabs button[aria-selected="true"]{background:var(--navy);color:var(--navy-ink);border-color:var(--navy)}
+.panel{display:none}
+.panel.active{display:block}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+.card + .card{margin-top:16px}
+.card h2{font-size:17px;margin:0 0 6px}
+.card h3{font-size:15px;margin:20px 0 8px}
+.card h3:first-child{margin-top:0}
+.muted{color:var(--sub);font-size:13.5px}
+.small{font-size:12.5px;color:var(--sub)}
+
+/* segmented */
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 4px}
+.seg button{min-height:52px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);
+  font-weight:700;font-size:15px;padding:8px}
+.seg button small{display:block;font-weight:400;font-size:12px;color:var(--sub)}
+.seg button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);color:var(--ink)}
+.seg button[aria-pressed="true"] small{color:var(--sub)}
+
+/* menu cards */
+.menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:10px;margin-top:12px}
+.menu-card{text-align:left;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);padding:13px 14px;min-height:44px}
+.menu-card .m-name{font-weight:700;font-size:14.5px;display:block}
+.menu-card .m-price{color:var(--teal);font-weight:700;font-size:13.5px;display:block;margin-top:2px}
+.menu-card .m-note{color:var(--sub);font-size:12px;display:block;margin-top:2px;line-height:1.5}
+.menu-card[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft)}
+.menu-group-label{grid-column:1/-1;font-weight:800;font-size:13.5px;margin-top:6px}
+.menu-group-label:first-child{margin-top:0}
+.menu-group-label small{font-weight:400;color:var(--sub);margin-left:8px}
+@media (max-width:560px){
+  .menu-grid{grid-template-columns:1fr 1fr;gap:8px}
+  .menu-card{padding:11px 12px}
+  .menu-card .m-name{font-size:13.5px}
+  .menu-card .m-price{font-size:12.5px}
+}
+
+/* layout */
+.book-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:16px;align-items:start}
+@media (max-width:840px){.book-grid{grid-template-columns:1fr}}
+
+/* calendar */
+.cal-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.cal-head .cal-title{font-weight:700;font-size:16.5px;margin-right:auto}
+.cal-nav{min-width:42px;min-height:42px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-size:17px;font-weight:700}
+.cal-nav:disabled{opacity:.35;cursor:default}
+.cal-week,.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cal-week div{text-align:center;font-size:12px;font-weight:700;color:var(--sub);padding:2px 0}
+.cal-week .sun{color:var(--red)} .cal-week .sat{color:#3a6fd8}
+.day{min-height:88px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);
+  padding:6px 2px 5px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:0}
+.day .d-num{font-weight:800;font-size:17px;line-height:1.15}
+.day .d-mark{font-size:26px;line-height:1.15;font-weight:800}
+.day .d-free{font-size:11.5px;line-height:1.3;font-weight:800;color:var(--sub);white-space:nowrap}
+.day .d-tag{font-size:10.5px;line-height:1.35;font-weight:800;padding:0 6px;border-radius:999px;margin-top:2px;white-space:nowrap}
+.day.empty{border:none;background:none}
+.day.lesson{background:var(--lesson-bg);border-color:var(--lesson-line)}
+.day.lesson .d-tag{background:var(--lesson-line);color:#fff}
+@media (prefers-color-scheme: dark){.day.lesson .d-tag{color:#2a2000}}
+.day.selected{border-color:var(--teal);box-shadow:0 0 0 2.5px var(--teal) inset}
+.day.unbookable{opacity:.5}
+.day.lesson.unbookable{opacity:.8}
+.day .ok{color:var(--green)} .day .part{color:var(--amber)} .day .full{color:var(--red)}
+@media (max-width:560px){
+  .cal-week,.cal-grid{gap:4px}
+  .day{min-height:76px;border-radius:10px;padding:5px 1px 4px}
+  .day .d-num{font-size:15.5px}
+  .day .d-mark{font-size:22px}
+  .day .d-free{font-size:10.5px}
+  .day .d-tag{font-size:9.5px;padding:0 4px}
+}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font-size:13px;color:var(--sub)}
+.legend .sw{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px;border:1.5px solid var(--line)}
+.legend .sw.lesson{background:var(--lesson-bg);border-color:var(--lesson-line)}
+.legend .tap-hint{flex-basis:100%;font-weight:700;color:var(--ink)}
+
+/* その日の予約状況（大きく表示） */
+.day-info{margin-top:16px;border:1.5px solid var(--line);border-radius:14px;background:var(--surface2);padding:16px}
+.di-empty{font-size:15px;font-weight:700;text-align:center;padding:10px 4px}
+.di-empty small{display:block;font-weight:400;color:var(--sub);font-size:13px;margin-top:4px}
+.di-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.di-date{font-size:21px;font-weight:800;line-height:1.3}
+.di-status{margin-left:auto;font-size:16px;font-weight:800;padding:5px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);white-space:nowrap}
+.di-status.ok{color:var(--green);border-color:var(--green)}
+.di-status.part{color:#9a6b00;border-color:var(--amber)}
+@media (prefers-color-scheme: dark){.di-status.part{color:var(--amber)}}
+.di-status.full{color:var(--red);border-color:var(--red)}
+.di-note{margin-top:10px;font-size:14px;font-weight:700;border-radius:10px;padding:10px 12px;background:var(--lesson-bg);color:var(--lesson-ink);border:1px solid var(--lesson-line)}
+.di-sec{font-size:14px;font-weight:800;margin:16px 0 8px}
+.di-sec:first-of-type{margin-top:14px}
+.timeline{display:flex;height:44px;border-radius:10px;overflow:hidden;border:1.5px solid var(--line);background:var(--surface)}
+.tl-seg{display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:800;overflow:hidden;white-space:nowrap;min-width:0}
+.tl-seg.free{background:var(--green-soft);color:var(--green)}
+.tl-seg.booked{background:repeating-linear-gradient(45deg,var(--red-soft) 0 8px,var(--surface) 8px 16px);color:var(--red)}
+.tl-ticks{display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;color:var(--sub);margin-top:4px}
+.free-chips{display:flex;flex-wrap:wrap;gap:9px}
+.free-chip{min-height:54px;padding:7px 16px;border-radius:12px;border:2px solid var(--green);background:var(--surface);text-align:center}
+.free-chip .fc-time{display:block;font-size:18px;font-weight:800;color:var(--green);line-height:1.25}
+.free-chip .fc-len{display:block;font-size:12px;font-weight:700;color:var(--sub)}
+.free-chip:disabled{border-color:var(--line);cursor:default}
+.free-chip:disabled .fc-time{color:var(--sub)}
+.free-chip.chosen{background:var(--green-soft);box-shadow:0 0 0 2px var(--green) inset}
+.slot-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+@media (max-width:560px){.slot-grid{grid-template-columns:repeat(4,1fr)}}
+.slot{min-height:56px;border-radius:11px;border:1.5px solid var(--line);background:var(--surface);padding:5px 2px;text-align:center}
+.slot .s-time{display:block;font-size:16.5px;font-weight:800;line-height:1.25}
+.slot .s-mark{display:block;font-size:12.5px;font-weight:800;line-height:1.3}
+.slot.free{border-color:var(--green)}
+.slot.free .s-mark{color:var(--green)}
+.slot.booked{opacity:.55}
+.slot.booked .s-mark{color:var(--red)}
+.slot.chosen{border-color:var(--teal);background:var(--teal-soft);box-shadow:0 0 0 2px var(--teal) inset}
+.slot:disabled{cursor:default}
+.booked-list{display:grid;gap:8px}
+.booked-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;background:var(--surface);
+  border:1px solid var(--line);border-radius:11px;padding:10px 14px}
+.booked-row .b-time{font-size:17px;font-weight:800;color:var(--red);white-space:nowrap}
+.booked-row .b-menu{font-weight:700;font-size:14.5px}
+.di-none{font-size:15px;font-weight:700;color:var(--sub)}
+
+/* form */
+.field{margin-top:14px}
+.field label{display:block;font-weight:700;font-size:13.5px;margin-bottom:5px}
+.field .hint{font-weight:400;color:var(--sub);font-size:12px}
+input[type="text"],input[type="email"],input[type="password"],input[type="number"],input[type="date"],select,textarea{
+  width:100%;min-height:50px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);
+  padding:9px 12px;font-size:16px}
+textarea{min-height:76px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+@media (max-width:560px){.row3{grid-template-columns:1fr 1fr}}
+.opt-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.opt-row:last-child{border-bottom:none}
+.opt-row .o-main{flex:1}
+.opt-row .o-name{font-weight:700;font-size:14px}
+.opt-row .o-price{color:var(--sub);font-size:12.5px}
+.opt-row select{width:92px;flex:none}
+.summary{background:var(--surface2);border-radius:12px;padding:14px 16px;margin-top:16px;font-size:14px}
+.summary .s-line{display:flex;justify-content:space-between;gap:14px;padding:2px 0}
+.summary .s-total{border-top:1px solid var(--line);margin-top:8px;padding-top:9px;font-weight:800;font-size:17px}
+.alert{border-radius:12px;padding:12px 14px;font-size:13.5px;margin-top:14px;display:none}
+.alert.show{display:block}
+.alert.warn{background:var(--lesson-bg);color:var(--lesson-ink);border:1px solid var(--lesson-line)}
+.alert.err{background:var(--red-soft);color:var(--red);border:1px solid var(--red)}
+.alert.ok{background:var(--green-soft);color:var(--green);border:1px solid var(--green)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 22px;
+  border-radius:12px;border:1.5px solid var(--line);background:var(--surface);font-weight:700;font-size:15px}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:#fff;width:100%;margin-top:16px;font-size:16px}
+@media (prefers-color-scheme: dark){.btn.primary{color:#06231f}}
+.btn.primary:disabled{opacity:.45;cursor:not-allowed}
+.btn.navy{background:var(--navy);color:var(--navy-ink);border-color:var(--navy)}
+.btn.danger{color:var(--red);border-color:var(--red)}
+.btn.small-btn{min-height:40px;padding:6px 14px;font-size:13.5px;border-radius:10px}
+.btn-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+
+/* result */
+.result-num{font-size:26px;font-weight:800;letter-spacing:.04em;margin:4px 0}
+.kv{display:grid;grid-template-columns:118px 1fr;gap:4px 14px;font-size:14px;margin-top:10px}
+.kv dt{color:var(--sub);font-weight:700}
+.kv dd{margin:0}
+
+/* price table */
+.price-table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+.price-table th,.price-table td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.price-table th{color:var(--sub);font-size:12.5px}
+.price-table td.p{white-space:nowrap;font-weight:700;color:var(--teal)}
+@media (max-width:560px){
+  .price-table th:nth-child(3),.price-table td:nth-child(3){display:none}
+}
+
+/* admin */
+.res-item{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:12px}
+.res-item .r-top{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.res-item .r-date{font-weight:800;font-size:15.5px}
+.badge{display:inline-block;padding:1px 9px;border-radius:999px;font-size:11.5px;font-weight:700;border:1px solid var(--line);color:var(--sub)}
+.badge.pending{background:var(--lesson-bg);color:var(--lesson-ink);border-color:var(--lesson-line)}
+.badge.confirmed{background:var(--green-soft);color:var(--green);border-color:var(--green)}
+.badge.cancelled{background:var(--red-soft);color:var(--red);border-color:var(--red)}
+.badge.student{background:var(--lesson-bg);color:var(--lesson-ink);border-color:var(--lesson-line)}
+.weekday-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.weekday-row label{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:10px;
+  padding:9px 13px;min-height:44px;font-weight:700;cursor:pointer}
+.weekday-row input{width:18px;height:18px;accent-color:var(--amber)}
+.date-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--line);
+  border-radius:999px;padding:5px 6px 5px 13px;font-size:13px;font-weight:700}
+.chip button{min-width:32px;min-height:32px;border:none;border-radius:50%;background:var(--surface);font-weight:800;color:var(--red)}
+.filter-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.filter-row button{min-height:40px;padding:6px 15px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-weight:700;font-size:13.5px;color:var(--sub)}
+.filter-row button[aria-pressed="true"]{background:var(--navy);color:var(--navy-ink);border-color:var(--navy)}
+
+/* setup */
+.steps{counter-reset:step;margin:14px 0 0;padding:0;list-style:none}
+.steps>li{counter-increment:step;position:relative;padding:0 0 18px 46px}
+.steps>li::before{content:counter(step);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;
+  background:var(--navy);color:var(--navy-ink);font-weight:800;display:flex;align-items:center;justify-content:center}
+.steps .st-title{font-weight:800;font-size:15.5px}
+.steps p{margin:4px 0;color:var(--sub);font-size:14px}
+.steps code{background:var(--surface2);padding:1px 6px;border-radius:6px;font-size:13px;color:var(--ink)}
+textarea.code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;line-height:1.55;
+  min-height:300px;white-space:pre;background:var(--surface2)}
+.toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translateX(-50%) translateY(20px);background:var(--navy);color:var(--navy-ink);
+  padding:12px 20px;border-radius:12px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;
+  transition:opacity .25s,transform .25s;z-index:50;max-width:92vw;text-align:center;box-shadow:var(--shadow)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (prefers-reduced-motion: reduce){.toast{transition:none}}
+footer{margin-top:34px;color:var(--sub);font-size:12.5px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="head">
+    <div>
+      <div class="brand">STUDIO SKale / OFFICE SK</div>
+      <h1>スタジオ・レッスン予約</h1>
+      <p class="lead">空き状況を確認して、そのまま予約できます。連絡先はお名前とメールアドレスだけです。</p>
+    </div>
+    <span class="mode-pill" id="modePill"><span class="dot"></span><span id="modeText">デモモード</span></span>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="画面切り替え">
+    <button role="tab" aria-selected="true" data-tab="book">予約する</button>
+    <button role="tab" aria-selected="false" data-tab="check">確認・キャンセル</button>
+    <button role="tab" aria-selected="false" data-tab="price">料金</button>
+    <button role="tab" aria-selected="false" data-tab="admin">管理</button>
+    <button role="tab" aria-selected="false" data-tab="setup">セットアップ</button>
+  </nav>
+
+  <!-- ============ 予約 ============ -->
+  <section class="panel active" id="panel-book">
+    <div class="card">
+      <h2>1. ご利用の種類</h2>
+      <div class="seg" role="group" aria-label="利用者区分">
+        <button id="utStudent" aria-pressed="true">レッスン生<small>レッスン日（黄色）も予約できます</small></button>
+        <button id="utGeneral" aria-pressed="false">一般の方<small>レッスン日はご利用いただけません</small></button>
+      </div>
+      <h3>メニューを選ぶ</h3>
+      <div class="menu-grid" id="menuGrid"></div>
+    </div>
+
+    <div class="book-grid" style="margin-top:16px">
+      <div class="card">
+        <h2>2. 日付を選ぶ</h2>
+        <div class="cal-head">
+          <span class="cal-title" id="calTitle"></span>
+          <button class="cal-nav" id="calPrev" aria-label="前の月">‹</button>
+          <button class="cal-nav" id="calNext" aria-label="次の月">›</button>
+        </div>
+        <div class="cal-week"><div class="sun">日</div><div>月</div><div>火</div><div>水</div><div>木</div><div>金</div><div class="sat">土</div></div>
+        <div class="cal-grid" id="calGrid" style="margin-top:5px"></div>
+        <div class="legend">
+          <span>○ 空きあり</span><span>△ 一部予約済み</span><span>× 満員・休み</span>
+          <span><span class="sw lesson"></span>レッスン日（生専用）</span>
+          <span class="tap-hint">日付をタップすると、その日の空き時間と予約状況が下に大きく出ます。</span>
+        </div>
+        <div class="day-info" id="dayInfo"></div>
+      </div>
+
+      <div class="card">
+        <h2>3. 時間と内容</h2>
+        <p class="muted" id="selSummary">日付を選んでください。</p>
+
+        <div id="timeFields">
+          <div class="row2">
+            <div class="field">
+              <label for="startSel">開始時刻</label>
+              <select id="startSel"></select>
+            </div>
+            <div class="field">
+              <label for="hoursSel">利用時間</label>
+              <select id="hoursSel"></select>
+            </div>
+          </div>
+          <p class="small" id="endInfo" style="margin-top:8px"></p>
+        </div>
+        <p class="muted" id="dayMenuInfo" style="display:none;margin-top:14px">このメニューは<strong>1日単位（終日）</strong>のご予約です。その日は他の予約を受け付けません。</p>
+
+        <div class="field">
+          <label for="peopleSel">人数</label>
+          <select id="peopleSel"></select>
+        </div>
+
+        <div id="optionFields">
+          <h3>オプション</h3>
+          <div class="opt-row">
+            <div class="o-main"><span class="o-name">ギター系レンタル</span><br><span class="o-price">500円／台</span></div>
+            <select id="optGuitar" aria-label="ギター系レンタル台数"></select>
+          </div>
+          <div class="opt-row">
+            <div class="o-main"><span class="o-name">ドラムレンタル</span><br><span class="o-price">1,000円／台</span></div>
+            <select id="optDrum" aria-label="ドラムレンタル台数"></select>
+          </div>
+          <div class="opt-row">
+            <div class="o-main"><span class="o-name">音響・照明オペレーター</span><br><span class="o-price">10,000円／組・日</span></div>
+            <select id="optOperator" aria-label="オペレーター有無">
+              <option value="0">なし</option><option value="1">あり</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="nameIn">お名前</label>
+          <input type="text" id="nameIn" autocomplete="name" placeholder="例）山田 太郎" />
+        </div>
+        <div class="field">
+          <label for="emailIn">メールアドレス <span class="hint">確認メールをお送りします</span></label>
+          <input type="email" id="emailIn" autocomplete="email" placeholder="例）taro@example.com" />
+        </div>
+        <div class="field">
+          <label for="noteIn">備考 <span class="hint">任意</span></label>
+          <textarea id="noteIn" placeholder="ご希望やご質問があればどうぞ"></textarea>
+        </div>
+
+        <div class="summary" id="priceSummary"></div>
+        <div class="alert warn" id="bookWarn"></div>
+        <div class="alert err" id="bookErr"></div>
+        <button class="btn primary" id="submitBtn">この内容で予約する</button>
+        <p class="small" style="margin-top:10px">送信後、受付完了メールが届きます。スタジオ側で内容を確認し、承認されると確定メールが届きます。</p>
+      </div>
+    </div>
+
+    <div class="card" id="resultCard" style="display:none">
+      <h2>予約を受け付けました</h2>
+      <p class="muted">予約番号（確認・キャンセルのときに必要です）</p>
+      <p class="result-num" id="resultNum"></p>
+      <dl class="kv" id="resultKv"></dl>
+      <div class="alert ok show" id="resultMail" style="margin-top:16px"></div>
+      <div class="btn-row">
+        <button class="btn navy" id="resultCheckBtn">予約を確認する</button>
+        <button class="btn" id="resultAgainBtn">続けて予約する</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 確認・キャンセル ============ -->
+  <section class="panel" id="panel-check">
+    <div class="card">
+      <h2>予約の確認・キャンセル</h2>
+      <p class="muted">予約完了時に発行された予約番号と、予約時のメールアドレスを入力してください。</p>
+      <div class="row2">
+        <div class="field">
+          <label for="lkNum">予約番号</label>
+          <input type="text" id="lkNum" placeholder="例）SK-20261220-AB12" />
+        </div>
+        <div class="field">
+          <label for="lkEmail">メールアドレス</label>
+          <input type="email" id="lkEmail" placeholder="例）taro@example.com" />
+        </div>
+      </div>
+      <div class="alert err" id="lkErr"></div>
+      <div class="btn-row">
+        <button class="btn navy" id="lkBtn">予約を照会する</button>
+      </div>
+      <div id="lkResult"></div>
+    </div>
+  </section>
+
+  <!-- ============ 料金 ============ -->
+  <section class="panel" id="panel-price">
+    <div class="card">
+      <h2>料金表</h2>
+      <table class="price-table">
+        <thead><tr><th>メニュー</th><th>料金</th><th>備考</th></tr></thead>
+        <tbody id="priceBody"></tbody>
+      </table>
+      <h3>オプション</h3>
+      <table class="price-table">
+        <tbody>
+          <tr><td>ギター系レンタル</td><td class="p">500円／台</td><td>ギター・ベース等</td></tr>
+          <tr><td>ドラムレンタル</td><td class="p">1,000円／台</td><td></td></tr>
+          <tr><td>音響・照明オペレーター</td><td class="p">10,000円／組・日</td><td>ライブ等におすすめ</td></tr>
+        </tbody>
+      </table>
+      <p class="small" style="margin-top:14px">レッスン料金はレッスン契約に準じます。レコーディングは内容により異なるため要相談です。営業時間は9:00〜22:00です。</p>
+    </div>
+  </section>
+
+  <!-- ============ 管理 ============ -->
+  <section class="panel" id="panel-admin">
+    <div class="card" id="adminLock">
+      <h2>管理画面</h2>
+      <p class="muted">パスコードを入力してください。<span id="demoPassHint">デモモードのパスコードは <strong>1234</strong> です。</span></p>
+      <div class="field">
+        <label for="passIn">パスコード</label>
+        <input type="password" id="passIn" placeholder="パスコード" />
+      </div>
+      <div class="alert err" id="passErr"></div>
+      <div class="btn-row"><button class="btn navy" id="unlockBtn">開く</button></div>
+    </div>
+
+    <div id="adminMain" style="display:none">
+      <div class="card">
+        <h2>予約一覧</h2>
+        <div class="filter-row" id="adminFilters">
+          <button data-f="all" aria-pressed="true">すべて</button>
+          <button data-f="pending" aria-pressed="false">受付中</button>
+          <button data-f="confirmed" aria-pressed="false">確定</button>
+          <button data-f="cancelled" aria-pressed="false">キャンセル</button>
+        </div>
+        <div id="adminList"></div>
+      </div>
+
+      <div class="card">
+        <h2>レッスン日・休みの設定</h2>
+        <p class="muted">レッスン日はカレンダーで黄色＋「生専用」になり、一般の方は予約できません。レッスン生のみ予約できます。</p>
+        <h3>毎週のレッスン曜日</h3>
+        <div class="weekday-row" id="weekdayRow"></div>
+        <h3>特定日のレッスン日を追加</h3>
+        <div class="row2">
+          <div class="field"><label for="lessonDateIn">日付</label><input type="date" id="lessonDateIn" /></div>
+          <div class="field"><label>&nbsp;</label><button class="btn small-btn" id="addLessonDate" style="width:100%">追加する</button></div>
+        </div>
+        <div class="date-chips" id="lessonDateChips"></div>
+        <h3>休み（予約不可日）</h3>
+        <div class="row2">
+          <div class="field"><label for="closedDateIn">日付</label><input type="date" id="closedDateIn" /></div>
+          <div class="field"><label>&nbsp;</label><button class="btn small-btn" id="addClosedDate" style="width:100%">追加する</button></div>
+        </div>
+        <div class="date-chips" id="closedDateChips"></div>
+        <div class="btn-row">
+          <button class="btn navy" id="saveSettingsBtn">設定を保存する</button>
+          <button class="btn" id="lockBtn">管理画面を閉じる</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ セットアップ ============ -->
+  <section class="panel" id="panel-setup">
+    <div class="card">
+      <h2>公開セットアップ（Googleスプレッドシート連携）</h2>
+      <p class="muted">予約データの保存先はGoogleスプレッドシートです。下の手順でApps Scriptを公開し、発行されたURLをこのページに貼ると、誰でも開ける公開ページとして使えます。URLが未設定の間は、このページ内だけで動く<strong>デモモード</strong>です（予約は保存されません）。</p>
+
+      <ol class="steps">
+        <li>
+          <div class="st-title">スプレッドシートを作る</div>
+          <p>Googleドライブで新しいスプレッドシートを作成し、名前を「Studio SKale 予約」などにします。シートの中身は空で大丈夫です（予約用シートは自動で作られます）。</p>
+        </li>
+        <li>
+          <div class="st-title">Apps Scriptにコードを貼る</div>
+          <p>スプレッドシートのメニュー「拡張機能 → Apps Script」を開き、最初からあるコードを全部消して、下のコードを貼り付けます。</p>
+          <p>貼ったら冒頭の <code>ADMIN_PASSCODE</code>（管理パスコード）と <code>OWNER_EMAIL</code>（予約通知を受け取るメール）を自分のものに書き換えて保存します。</p>
+        </li>
+        <li>
+          <div class="st-title">ウェブアプリとして公開する</div>
+          <p>Apps Script右上の「デプロイ → 新しいデプロイ」を選び、種類は「ウェブアプリ」。設定は次のとおりです。</p>
+          <p>・次のユーザーとして実行：<strong>自分</strong><br>・アクセスできるユーザー：<strong>全員</strong></p>
+          <p>「デプロイ」を押すとGoogleの承認画面が出ます。メール送信（確認メールの自動返信）に使うので、許可してください。</p>
+        </li>
+        <li>
+          <div class="st-title">URLをこのページに貼る</div>
+          <p>デプロイ後に表示される「ウェブアプリURL」（<code>https://script.google.com/macros/s/…/exec</code>）をコピーして、下の「連携URL」に貼り、「接続して連携モードにする」を押します。</p>
+          <p>自分のサイトにこのページのHTMLを置く場合は、HTML内の <code>CONFIG.API_URL</code> にURLを書いておくと、開いた時点で連携モードになります。</p>
+        </li>
+        <li>
+          <div class="st-title">動作確認</div>
+          <p>テスト予約を1件入れて、スプレッドシートに記録されること・確認メールが届くことを確かめます。管理画面のパスコードは手順2で設定したものになります。</p>
+          <p>コードを直したときは「デプロイ → デプロイを管理 → 編集 → バージョン：新しいバージョン」で再デプロイしてください（URLは変わりません）。</p>
+        </li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h2>連携URL</h2>
+      <div class="field">
+        <label for="apiUrlIn">Apps Script ウェブアプリURL</label>
+        <input type="text" id="apiUrlIn" placeholder="https://script.google.com/macros/s/…/exec" />
+      </div>
+      <div class="alert err" id="apiErr"></div>
+      <div class="alert ok" id="apiOk"></div>
+      <div class="btn-row">
+        <button class="btn navy" id="connectBtn">接続して連携モードにする</button>
+        <button class="btn" id="demoBtn">デモモードに戻す</button>
+      </div>
+      <p class="small" style="margin-top:12px">スプレッドシート自体は公開しないでください。予約者の名前・メールが入ります。公開するのはウェブアプリURLだけです。</p>
+    </div>
+
+    <div class="card">
+      <h2>Apps Script コード</h2>
+      <p class="muted">手順2で貼り付けるコードです。予約の保存・空き判定・キャンセル・確認メール送信（MailApp）・管理画面用APIが入っています。</p>
+      <div class="btn-row" style="margin:12px 0">
+        <button class="btn navy" id="copyCodeBtn">コードをコピー</button>
+        <button class="btn" id="dlCodeBtn">ファイルで保存（.gs）</button>
+      </div>
+      <textarea class="code" id="gasCode" readonly spellcheck="false"></textarea>
+    </div>
+  </section>
+
+  <footer>Studio SKale / Office SK — ご不明点はお気軽にお問い合わせください。</footer>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script type="text/plain" id="gasSource">// ============================================================
+// Studio SKale 予約管理システム（Google Apps Script）
+// スプレッドシートの「拡張機能 → Apps Script」に貼り付けて使います。
+// デプロイ：ウェブアプリ／実行ユーザー「自分」／アクセス「全員」
+// ============================================================
+
+// ▼▼ まずここを書き換えてください ▼▼
+var ADMIN_PASSCODE = '1234'; // 管理画面のパスコード（必ず変更）
+var OWNER_EMAIL = ''; // 予約通知を受け取るメール（空なら送らない）
+var SHOP_NAME = 'Studio SKale';
+// ▲▲ ここまで ▲▲
+
+var OPEN_HOUR = 9; // 営業開始
+var CLOSE_HOUR = 22; // 営業終了
+var RES_SHEET = 'reservations';
+var SET_SHEET = 'settings';
+var HEADERS = ['id','createdAt','date','start','end','menu','menuLabel','userType',
+'people','options','total','name','email','note','status'];
+
+// ---------- エントリポイント ----------
+function doGet(e) {
+var action = (e && e.parameter && e.parameter.action) || '';
+try {
+if (action === 'availability') {
+var s = getSettings();
+return jsonOut({ ok: true, booked: activeBookings(),
+lessonWeekdays: s.lessonWeekdays, lessonDates: s.lessonDates, closedDates: s.closedDates});
+}
+return jsonOut({ ok: true, message: SHOP_NAME + ' reservation API'});
+} catch (err) {
+return jsonOut({ ok: false, error: String(err)});
+}
+}
+
+function doPost(e) {
+var lock = LockService.getScriptLock();
+lock.waitLock(20000);
+try {
+var body = JSON.parse(e.postData.contents);
+var action = body.action;
+if (action === 'create') return jsonOut(createReservation(body));
+if (action === 'lookup') return jsonOut(lookupReservation(body));
+if (action === 'cancel') return jsonOut(cancelByUser(body));
+if (action === 'adminList') return jsonOut(adminList(body));
+if (action === 'adminApprove') return jsonOut(adminSetStatus(body, 'confirmed'));
+if (action === 'adminCancel') return jsonOut(adminSetStatus(body, 'cancelled'));
+if (action === 'saveSettings') return jsonOut(saveSettings(body));
+return jsonOut({ ok: false, error: 'unknown action'});
+} catch (err) {
+return jsonOut({ ok: false, error: String(err)});
+} finally {
+lock.releaseLock();
+}
+}
+
+function jsonOut(obj) {
+return ContentService.createTextOutput(JSON.stringify(obj))
+.setMimeType(ContentService.MimeType.JSON);
+}
+
+// ---------- シート ----------
+function resSheet() {
+var ss = SpreadsheetApp.getActiveSpreadsheet();
+var sh = ss.getSheetByName(RES_SHEET);
+if (!sh) {
+sh = ss.insertSheet(RES_SHEET);
+sh.appendRow(HEADERS);
+sh.setFrozenRows(1);
+}
+return sh;
+}
+function setSheet() {
+var ss = SpreadsheetApp.getActiveSpreadsheet();
+var sh = ss.getSheetByName(SET_SHEET);
+if (!sh) {
+sh = ss.insertSheet(SET_SHEET);
+sh.appendRow(['key', 'value']);
+sh.appendRow(['lessonWeekdays', JSON.stringify([3, 6])]); // 水・土（0=日〜6=土）
+sh.appendRow(['lessonDates', '[]']);
+sh.appendRow(['closedDates', '[]']);
+}
+return sh;
+}
+function getSettings() {
+var rows = setSheet().getDataRange().getValues();
+var out = { lessonWeekdays: [3, 6], lessonDates: [], closedDates: []};
+for (var i = 1; i < rows.length; i++) {
+if (out.hasOwnProperty(rows[i][0])) {
+try { out[rows[i][0]] = JSON.parse(rows[i][1]);} catch (e) {}
+}
+}
+return out;
+}
+function saveSettings(body) {
+if (body.passcode!== ADMIN_PASSCODE) return { ok: false, error: 'パスコードが違います'};
+var sh = setSheet();
+var values = {
+lessonWeekdays: JSON.stringify(body.lessonWeekdays || []),
+lessonDates: JSON.stringify(body.lessonDates || []),
+closedDates: JSON.stringify(body.closedDates || [])
+};
+var rows = sh.getDataRange().getValues();
+var seen = {};
+for (var i = 1; i < rows.length; i++) {
+if (values.hasOwnProperty(rows[i][0])) {
+sh.getRange(i + 1, 2).setValue(values[rows[i][0]]);
+seen[rows[i][0]] = true;
+}
+}
+for (var k in values) if (!seen[k]) sh.appendRow([k, values[k]]);
+return { ok: true};
+}
+function allReservations() {
+var rows = resSheet().getDataRange().getValues();
+var list = [];
+for (var i = 1; i < rows.length; i++) {
+if (!rows[i][0]) continue;
+var o = { _row: i + 1};
+for (var j = 0; j < HEADERS.length; j++) o[HEADERS[j]] = rows[i][j];
+o.date = normalizeDate(o.date);
+list.push(o);
+}
+return list;
+}
+function normalizeDate(v) {
+if (v instanceof Date) {
+return Utilities.formatDate(v, 'Asia/Tokyo', 'yyyy-MM-dd');
+}
+return String(v).slice(0, 10);
+}
+function activeBookings() {
+return allReservations()
+.filter(function (r) { return r.status!== 'cancelled';})
+.map(function (r) {
+return { date: r.date, start: r.start, end: r.end, menuLabel: r.menuLabel, status: r.status};
+});
+}
+
+// ---------- 判定 ----------
+function toMin(t) { var p = String(t).split(':'); return Number(p[0]) * 60 + Number(p[1] || 0);}
+function isLessonDay(dateStr, s) {
+if (s.lessonDates.indexOf(dateStr) >= 0) return true;
+var d = new Date(dateStr + 'T00:00:00+09:00');
+return s.lessonWeekdays.indexOf(d.getDay()) >= 0;
+}
+function overlaps(dateStr, start, end, excludeId) {
+var s1 = toMin(start), e1 = toMin(end);
+var list = allReservations();
+for (var i = 0; i < list.length; i++) {
+var r = list[i];
+if (r.date!== dateStr || r.status === 'cancelled' || r.id === excludeId) continue;
+if (s1 < toMin(r.end) && toMin(r.start) < e1) return r;
+}
+return null;
+}
+
+// ---------- 予約 ----------
+function createReservation(b) {
+if (!b.name ||!b.email ||!b.date ||!b.start ||!b.end) {
+return { ok: false, error: '入力が不足しています'};
+}
+var s = getSettings();
+if (s.closedDates.indexOf(b.date) >= 0) return { ok: false, error: 'その日は休みです'};
+var lesson = isLessonDay(b.date, s);
+if (lesson && b.userType!== 'student') {
+return { ok: false, error: 'その日はレッスン日（生専用）のため、一般の方は予約できません'};
+}
+if (String(b.menu).indexOf('lesson') === 0 &&!lesson) {
+return { ok: false, error: 'レッスンはレッスン日のみ予約できます'};
+}
+if (toMin(b.start) < OPEN_HOUR * 60 || toMin(b.end) > CLOSE_HOUR * 60 || toMin(b.end) <= toMin(b.start)) {
+return { ok: false, error: '営業時間（' + OPEN_HOUR + ':00〜' + CLOSE_HOUR + ':00）の範囲で選んでください'};
+}
+var hit = overlaps(b.date, b.start, b.end, null);
+if (hit) return { ok: false, error: 'その時間は既に予約が入っています（' + hit.start + '〜' + hit.end + '）'};
+
+var id = makeId(b.date);
+var row = [id, new Date().toISOString(), b.date, b.start, b.end, b.menu, b.menuLabel,
+b.userType, b.people, b.options || '', (b.total === null? '': b.total),
+b.name, b.email, b.note || '', 'pending'];
+resSheet().appendRow(row);
+
+var r = rowToObj(row);
+sendMail(r, '受付完了');
+if (OWNER_EMAIL) {
+MailApp.sendEmail(OWNER_EMAIL, '新しい予約 ' + id, mailBody(r, '新しい予約が入りました。管理画面で承認してください。'));
+}
+return { ok: true, reservation: publicObj(r)};
+}
+function makeId(dateStr) {
+var chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+var code = '';
+for (var i = 0; i < 4; i++) code += chars.charAt(Math.floor(Math.random() * chars.length));
+return 'SK-' + dateStr.replace(/-/g, '') + '-' + code;
+}
+function rowToObj(row) {
+var o = {};
+for (var j = 0; j < HEADERS.length; j++) o[HEADERS[j]] = row[j];
+return o;
+}
+function publicObj(r) {
+return { id: r.id, date: r.date, start: r.start, end: r.end, menu: r.menu,
+menuLabel: r.menuLabel, userType: r.userType, people: r.people,
+options: r.options, total: (r.total === ''? null: Number(r.total)),
+name: r.name, email: r.email, note: r.note, status: r.status};
+}
+function findReservation(id, email) {
+var list = allReservations();
+for (var i = 0; i < list.length; i++) {
+if (String(list[i].id).toUpperCase() === String(id || '').toUpperCase() &&
+String(list[i].email).toLowerCase() === String(email || '').toLowerCase()) {
+return list[i];
+}
+}
+return null;
+}
+function lookupReservation(b) {
+var r = findReservation(b.id, b.email);
+if (!r) return { ok: false, error: '予約が見つかりません。予約番号とメールアドレスをご確認ください'};
+return { ok: true, reservation: publicObj(r)};
+}
+function cancelByUser(b) {
+var r = findReservation(b.id, b.email);
+if (!r) return { ok: false, error: '予約が見つかりません'};
+if (r.status === 'cancelled') return { ok: false, error: 'この予約は既にキャンセル済みです'};
+resSheet().getRange(r._row, HEADERS.indexOf('status') + 1).setValue('cancelled');
+r.status = 'cancelled';
+sendMail(r, 'キャンセル完了');
+if (OWNER_EMAIL) MailApp.sendEmail(OWNER_EMAIL, 'キャンセル ' + r.id, mailBody(r, '予約がキャンセルされました。'));
+return { ok: true, reservation: publicObj(r)};
+}
+
+// ---------- 管理 ----------
+function adminList(b) {
+if (b.passcode!== ADMIN_PASSCODE) return { ok: false, error: 'パスコードが違います'};
+var list = allReservations().map(publicObj);
+list.sort(function (a, c) { return (a.date + a.start) < (c.date + c.start)? -1: 1;});
+var s = getSettings();
+return { ok: true, reservations: list,
+lessonWeekdays: s.lessonWeekdays, lessonDates: s.lessonDates, closedDates: s.closedDates};
+}
+function adminSetStatus(b, status) {
+if (b.passcode!== ADMIN_PASSCODE) return { ok: false, error: 'パスコードが違います'};
+var list = allReservations();
+for (var i = 0; i < list.length; i++) {
+if (list[i].id === b.id) {
+resSheet().getRange(list[i]._row, HEADERS.indexOf('status') + 1).setValue(status);
+list[i].status = status;
+sendMail(list[i], status === 'confirmed'? '予約確定': 'キャンセル完了');
+return { ok: true, reservation: publicObj(list[i])};
+}
+}
+return { ok: false, error: '予約が見つかりません'};
+}
+
+// ---------- メール ----------
+function sendMail(r, kind) {
+var lead = kind === '受付完了'
+? 'ご予約を受け付けました。内容を確認のうえ、確定メールをお送りします。'
+: kind === '予約確定'
+? 'ご予約が確定しました。当日お待ちしております。'
+: 'ご予約のキャンセルが完了しました。';
+MailApp.sendEmail(r.email, '' + kind + ' ' + r.id, mailBody(r, lead));
+}
+function mailBody(r, lead) {
+var total = (r.total === '' || r.total === null || r.total === undefined)
+? '要相談': Number(r.total).toLocaleString() + '円';
+return r.name + ' 様\n\n' + lead + '\n\n'
++ '■ 予約番号：' + r.id + '\n'
++ '■ 日時：' + r.date + ' ' + r.start + '〜' + r.end + '\n'
++ '■ メニュー：' + r.menuLabel + '\n'
++ '■ 人数：' + r.people + '名\n'
++ (r.options? '■ オプション：' + r.options + '\n': '')
++ '■ 料金：' + total + '\n'
++ (r.note? '■ 備考：' + r.note + '\n': '')
++ '\n確認・キャンセルは予約ページの「確認・キャンセル」から、予約番号とメールアドレスでお手続きいただけます。\n\n'
++ SHOP_NAME;
+}
+</script>
+
+<script>
+'use strict';
+/* ============================================================
+   CONFIG: 自分のサイトに置く場合は、Apps ScriptのウェブアプリURLを
+   API_URL に貼ると開いた時点で連携モードになります。
+   空のままならデモモード（ページ内だけで動作・保存なし）です。
+   ============================================================ */
+var CONFIG = { API_URL: 'https://script.google.com/macros/s/AKfycbyl6VDrARw3abPDNkxswWnYQpPQqAJ_Hp-1IrQ3cQ3zra14CsXt0LSMZcHf456DKxUJog/exec' };
+var OPEN_HOUR = 9, CLOSE_HOUR = 22;
+var DEMO_PASSCODE = '1234';
+
+var MENUS = [
+  { id:'lesson-shamisen', name:'三味線レッスン', kind:'lesson', priceLabel:'レッスン契約に準ずる', note:'レッスン生専用・レッスン日のみ', studentOnly:true, hoursFixed:1 },
+  { id:'lesson-sax',      name:'サックスレッスン', kind:'lesson', priceLabel:'レッスン契約に準ずる', note:'レッスン生専用・レッスン日のみ', studentOnly:true, hoursFixed:1 },
+  { id:'lesson-solfege',  name:'ソルフェージュ',   kind:'lesson', priceLabel:'レッスン契約に準ずる', note:'レッスン生専用・レッスン日のみ', studentOnly:true, hoursFixed:1 },
+  { id:'lesson-ondai',    name:'音大受験',         kind:'lesson', priceLabel:'レッスン契約に準ずる', note:'音大受験対策・レッスン生専用・レッスン日のみ', studentOnly:true, hoursFixed:1 },
+  { id:'space',   name:'スペースレンタル',          kind:'perPersonHour', unit:500,  min:1000, priceLabel:'500円／人・時間（最低1,000円）', note:'会議・撮影・教室など' },
+  { id:'band',    name:'バンド・個人練習',          kind:'perPersonHour', unit:1000, priceLabel:'1,000円／人・時間', note:'スタジオ練習' },
+  { id:'student', name:'学生パック',               kind:'perPersonDay',  unit:1000, priceLabel:'1,000円／人・日', note:'学生限定・1日単位' },
+  { id:'live',    name:'ライブパック',             kind:'perGroupDay',   unit:20000, priceLabel:'20,000円／組・日', note:'1日単位' },
+  { id:'firstlive',name:'初回ライブパック',        kind:'perGroupDay',   unit:10000, priceLabel:'10,000円／組・日', note:'初めてのライブ利用・1日単位' },
+  { id:'fullday', name:'一日貸切',                 kind:'perGroupDay',   unit:30000, priceLabel:'30,000円／組・日', note:'終日貸切' },
+  { id:'meeting', name:'会議利用',                 kind:'meeting', priceLabel:'5,000円／組・初回1時間＋延長1,000円／時間', note:'延長は1時間単位' },
+  { id:'recording',name:'レコーディング',          kind:'consult', priceLabel:'要相談', note:'内容により異なります' }
+];
+function menuById(id){ for (var i=0;i<MENUS.length;i++) if (MENUS[i].id===id) return MENUS[i]; return MENUS[4]; }
+function isDayMenu(m){ return m.kind==='perPersonDay' || m.kind==='perGroupDay'; }
+
+var state = {
+  apiUrl: CONFIG.API_URL || '',
+  userType: 'student',
+  menuId: 'lesson-shamisen',
+  monthCursor: null,
+  selectedDate: null,
+  booked: [],               // {date,start,end,menuLabel,status}
+  lessonWeekdays: [3,6],    // デモ初期値：水・土
+  lessonDates: [],
+  closedDates: [],
+  demoReservations: [],
+  adminUnlocked: false,
+  passcode: '',
+  adminFilter: 'all',
+  adminList: [],
+  lookup: null
+};
+function isLive(){ return !!state.apiUrl; }
+
+/* ---------- utils ---------- */
+function $(id){ return document.getElementById(id); }
+function pad(n){ return (n<10?'0':'')+n; }
+function fmtDate(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function parseDate(s){ var p=s.split('-'); return new Date(+p[0], +p[1]-1, +p[2]); }
+function todayStr(){ return fmtDate(new Date()); }
+function addDaysStr(s,n){ var d=parseDate(s); d.setDate(d.getDate()+n); return fmtDate(d); }
+function jpDate(s){
+  var d=parseDate(s), w='日月火水木金土'[d.getDay()];
+  return d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日（'+w+'）';
+}
+function toMin(t){ var p=String(t).split(':'); return (+p[0])*60 + (+(p[1]||0)); }
+function minToTime(m){ return pad(Math.floor(m/60))+':'+pad(m%60); }
+function yen(n){ return n.toLocaleString('ja-JP')+'円'; }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+var toastTimer=null;
+function toast(msg){
+  var t=$('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer=setTimeout(function(){ t.classList.remove('show'); },2600);
+}
+function showAlert(id,msg){
+  var el=$(id);
+  if (msg){ el.textContent=msg; el.classList.add('show'); }
+  else { el.textContent=''; el.classList.remove('show'); }
+}
+
+/* ---------- demo data ---------- */
+function seedDemo(){
+  var t=todayStr();
+  function nextNonLesson(from){
+    var s=from;
+    while (isLessonDayStr(s) || s===t) s=addDaysStr(s,1);
+    return s;
+  }
+  function nextLesson(from){
+    var s=from;
+    while (!isLessonDayStr(s)) s=addDaysStr(s,1);
+    return s;
+  }
+  var d1=nextNonLesson(addDaysStr(t,2));
+  var d2=nextLesson(addDaysStr(t,1));
+  var d3=nextNonLesson(addDaysStr(t,6));
+  state.closedDates=[addDaysStr(t,9)];
+  state.demoReservations=[
+    { id:'SK-DEMO-0001', date:d1, start:'13:00', end:'16:00', menu:'band', menuLabel:'バンド・個人練習',
+      userType:'general', people:4, options:'ドラムレンタル×1', total:13000,
+      name:'サンプル 太郎', email:'sample@example.com', note:'デモ用サンプル予約', status:'confirmed' },
+    { id:'SK-DEMO-0002', date:d2, start:'15:00', end:'16:00', menu:'lesson-sax', menuLabel:'サックスレッスン',
+      userType:'student', people:1, options:'', total:null,
+      name:'サンプル 花子', email:'hanako@example.com', note:'デモ用サンプル予約', status:'pending' },
+    { id:'SK-DEMO-0003', date:d3, start:'09:00', end:'22:00', menu:'live', menuLabel:'ライブパック',
+      userType:'general', people:6, options:'音響・照明オペレーター', total:30000,
+      name:'サンプル バンド', email:'band@example.com', note:'デモ用サンプル予約', status:'pending' }
+  ];
+  syncDemoBooked();
+}
+function syncDemoBooked(){
+  state.booked = state.demoReservations
+    .filter(function(r){ return r.status!=='cancelled'; })
+    .map(function(r){ return {date:r.date,start:r.start,end:r.end,menuLabel:r.menuLabel,status:r.status}; });
+}
+
+/* ---------- rules ---------- */
+function isLessonDayStr(s){
+  if (state.lessonDates.indexOf(s)>=0) return true;
+  return state.lessonWeekdays.indexOf(parseDate(s).getDay())>=0;
+}
+function isClosedStr(s){ return state.closedDates.indexOf(s)>=0; }
+function dayBookings(s){
+  return state.booked.filter(function(b){ return b.date===s; })
+    .sort(function(a,b){ return toMin(a.start)-toMin(b.start); });
+}
+function overlaps(s,start,end){
+  var s1=toMin(start), e1=toMin(end), list=dayBookings(s);
+  for (var i=0;i<list.length;i++){
+    if (s1<toMin(list[i].end) && toMin(list[i].start)<e1) return list[i];
+  }
+  return null;
+}
+function freeRanges(s){
+  // 営業時間のうち予約が入っていない時間帯 [{start,end}]（分）
+  var ranges=[], cursor=OPEN_HOUR*60;
+  dayBookings(s).forEach(function(b){
+    var bs=Math.max(toMin(b.start),OPEN_HOUR*60), be=Math.min(toMin(b.end),CLOSE_HOUR*60);
+    if (bs>cursor) ranges.push({start:cursor,end:bs});
+    if (be>cursor) cursor=be;
+  });
+  if (cursor<CLOSE_HOUR*60) ranges.push({start:cursor,end:CLOSE_HOUR*60});
+  return ranges;
+}
+function dayState(s){
+  // returns {mark, cls, disabled(予約不可), reason, lesson, bookings, freeMin}
+  var menu=menuById(state.menuId);
+  var lesson=isLessonDayStr(s);
+  var list=dayBookings(s);
+  var freeMin=0;
+  freeRanges(s).forEach(function(r){ freeMin+=r.end-r.start; });
+  var base={lesson:lesson,bookings:list,freeMin:freeMin};
+  function out(mark,cls,disabled,reason){
+    base.mark=mark; base.cls=cls; base.disabled=disabled; base.reason=reason; return base;
+  }
+  if (s<todayStr()) return out('—','',true,'past');
+  if (isClosedStr(s)) return out('×','full',true,'closed');
+  var avail = freeMin<=0 ? ['×','full'] : list.length ? ['△','part'] : ['○','ok'];
+  if (lesson && state.userType!=='student') return out(avail[0],avail[1],true,'lessonOnly');
+  if (menu.kind==='lesson' && !lesson) return out(avail[0],avail[1],true,'notLessonDay');
+  if (freeMin<=0) return out('×','full',true,'full');
+  return out(avail[0],avail[1],false,'');
+}
+
+/* ---------- API ---------- */
+function apiGetAvailability(){
+  return fetch(state.apiUrl+'?action=availability')
+    .then(function(r){ return r.json(); })
+    .then(function(j){
+      if (!j.ok) throw new Error(j.error||'取得に失敗しました');
+      state.booked=j.booked||[];
+      state.lessonWeekdays=j.lessonWeekdays||[];
+      state.lessonDates=j.lessonDates||[];
+      state.closedDates=j.closedDates||[];
+    });
+}
+function apiPost(body){
+  return fetch(state.apiUrl,{
+    method:'POST',
+    headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body:JSON.stringify(body)
+  }).then(function(r){ return r.json(); });
+}
+function refreshAvailability(){
+  if (!isLive()){ syncDemoBooked(); renderCalendar(); updateForm(); return Promise.resolve(); }
+  return apiGetAvailability()
+    .then(function(){ renderCalendar(); updateForm(); })
+    .catch(function(e){ toast('空き状況の取得に失敗しました：'+e.message); });
+}
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('.tabs button').forEach(function(btn){
+  btn.addEventListener('click',function(){ switchTab(btn.dataset.tab); });
+});
+function switchTab(name){
+  document.querySelectorAll('.tabs button').forEach(function(b){
+    b.setAttribute('aria-selected', b.dataset.tab===name ? 'true':'false');
+  });
+  document.querySelectorAll('.panel').forEach(function(p){
+    p.classList.toggle('active', p.id==='panel-'+name);
+  });
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ---------- menus / user type ---------- */
+function renderMenus(){
+  var grid=$('menuGrid'); grid.innerHTML='';
+  var seenLesson=false, seenStudio=false;
+  MENUS.forEach(function(m){
+    if (m.studentOnly && state.userType!=='student') return;
+    if (state.userType==='student' && m.kind==='lesson' && !seenLesson){
+      seenLesson=true;
+      var lh=document.createElement('div');
+      lh.className='menu-group-label';
+      lh.innerHTML='レッスン科目<small>レッスン日（黄色）のみ予約できます</small>';
+      grid.appendChild(lh);
+    }
+    if (state.userType==='student' && m.kind!=='lesson' && !seenStudio){
+      seenStudio=true;
+      var sh=document.createElement('div');
+      sh.className='menu-group-label';
+      sh.textContent='スタジオ利用';
+      grid.appendChild(sh);
+    }
+    var b=document.createElement('button');
+    b.className='menu-card';
+    b.setAttribute('aria-pressed', state.menuId===m.id?'true':'false');
+    b.innerHTML='<span class="m-name">'+esc(m.name)+'</span>'+
+      '<span class="m-price">'+esc(m.priceLabel)+'</span>'+
+      '<span class="m-note">'+esc(m.note)+'</span>';
+    b.addEventListener('click',function(){
+      state.menuId=m.id;
+      renderMenus(); renderCalendar(); updateForm();
+    });
+    grid.appendChild(b);
+  });
+}
+function setUserType(t){
+  state.userType=t;
+  $('utStudent').setAttribute('aria-pressed', t==='student'?'true':'false');
+  $('utGeneral').setAttribute('aria-pressed', t==='general'?'true':'false');
+  if (t==='general' && menuById(state.menuId).studentOnly) state.menuId='band';
+  renderMenus(); renderCalendar(); updateForm();
+}
+$('utStudent').addEventListener('click',function(){ setUserType('student'); });
+$('utGeneral').addEventListener('click',function(){ setUserType('general'); });
+
+/* ---------- calendar ---------- */
+function renderCalendar(){
+  var cur=state.monthCursor;
+  $('calTitle').textContent=cur.getFullYear()+'年'+(cur.getMonth()+1)+'月';
+  var now=new Date();
+  var thisMonth=new Date(now.getFullYear(),now.getMonth(),1);
+  $('calPrev').disabled = cur<=thisMonth;
+  var maxMonth=new Date(now.getFullYear(),now.getMonth()+3,1);
+  $('calNext').disabled = cur>=maxMonth;
+
+  var grid=$('calGrid'); grid.innerHTML='';
+  var first=new Date(cur.getFullYear(),cur.getMonth(),1);
+  for (var i=0;i<first.getDay();i++){
+    var e=document.createElement('div'); e.className='day empty'; grid.appendChild(e);
+  }
+  var days=new Date(cur.getFullYear(),cur.getMonth()+1,0).getDate();
+  for (var d=1;d<=days;d++){
+    (function(day){
+      var s=fmtDate(new Date(cur.getFullYear(),cur.getMonth(),day));
+      var st=dayState(s);
+      var b=document.createElement('button');
+      // 予約できない日もタップして予約状況を見られるよう、disabledにはしない
+      b.className='day'+(st.lesson?' lesson':'')+(state.selectedDate===s?' selected':'')+(st.disabled?' unbookable':'');
+      var tag = st.lesson ? '<span class="d-tag">生専用</span>' : '';
+      var freeLabel='';
+      if (st.reason==='closed') freeLabel='休み';
+      else if (st.reason==='past') freeLabel='';
+      else if (st.freeMin<=0) freeLabel='満員';
+      else freeLabel='空き'+(st.freeMin/60)+'h';
+      b.innerHTML='<span class="d-num">'+day+'</span>'+
+        '<span class="d-mark '+st.cls+'">'+st.mark+'</span>'+
+        (freeLabel?'<span class="d-free">'+freeLabel+'</span>':'')+tag;
+      b.setAttribute('aria-label', jpDate(s)+(st.lesson?' レッスン日（生専用）':'')+
+        (freeLabel?' '+freeLabel:'')+'。タップで予約状況を表示');
+      b.addEventListener('click',function(){
+        state.selectedDate=s;
+        renderCalendar(); updateForm();
+        // スマホでは予約状況パネルまで少しスクロールして見せる
+        if (window.matchMedia('(max-width:840px)').matches){
+          $('dayInfo').scrollIntoView({behavior:'smooth',block:'nearest'});
+        }
+      });
+      grid.appendChild(b);
+    })(d);
+  }
+  renderDayInfo();
+}
+function pickStart(startTime, maxHours){
+  // 空きチップ／時間スロットをタップしたら開始時刻に反映する
+  var m=menuById(state.menuId);
+  $('startSel').value=startTime;
+  if (!m.hoursFixed){
+    var cur=parseInt($('hoursSel').value,10)||1;
+    $('hoursSel').value=String(Math.max(1,Math.min(cur,maxHours,12)));
+  }
+  updateForm();
+  toast(startTime+' 開始にしました');
+  if (window.matchMedia('(max-width:840px)').matches){
+    $('selSummary').scrollIntoView({behavior:'smooth',block:'center'});
+  }
+}
+function renderDayInfo(){
+  var el=$('dayInfo'), s=state.selectedDate;
+  if (!s){
+    el.innerHTML='<div class="di-empty">日付をタップしてください'+
+      '<small>その日の空き時間と予約状況が、ここに大きく表示されます。'+
+      (state.userType!=='student' ? '黄色の日はレッスン日（生専用）のため、一般の方はご利用いただけませんが、状況は確認できます。' : '')+
+      '</small></div>';
+    return;
+  }
+  var st=dayState(s), list=st.bookings, ranges=freeRanges(s);
+  var menu=menuById(state.menuId);
+  var dayMenu=isDayMenu(menu);
+  var canPick=!st.disabled && !dayMenu;
+  var chosenStart=($('startSel')&&$('startSel').value)||'';
+
+  var statusText, statusCls;
+  if (st.reason==='past'){ statusText='終了した日'; statusCls='full'; }
+  else if (st.reason==='closed'){ statusText='× 休み'; statusCls='full'; }
+  else if (st.freeMin<=0){ statusText='× 満員'; statusCls='full'; }
+  else if (list.length){ statusText='△ 空き 合計'+(st.freeMin/60)+'時間'; statusCls='part'; }
+  else { statusText='○ 終日空き（'+(st.freeMin/60)+'時間）'; statusCls='ok'; }
+
+  var html='<div class="di-head"><span class="di-date">'+esc(jpDate(s))+'</span>'+
+    (st.lesson?'<span class="badge student">レッスン日・生専用</span>':'')+
+    '<span class="di-status '+statusCls+'">'+esc(statusText)+'</span></div>';
+
+  var note='';
+  if (st.reason==='lessonOnly') note='この日はレッスン日（生専用）のため、一般の方は予約できません。予約状況の確認のみできます。';
+  else if (st.reason==='notLessonDay') note='レッスンはレッスン日（黄色の日）のみ予約できます。この日のスタジオ予約状況を表示しています。';
+  else if (st.reason==='closed') note='この日は休みのため予約できません。';
+  else if (st.reason==='past') note='この日は過ぎています。';
+  else if (dayMenu && list.length) note='このメニューは1日単位のため、既に予約がある日は予約できません。';
+  if (note) html+='<div class="di-note">'+esc(note)+'</div>';
+
+  // 時間帯バー（9:00〜22:00）
+  var totalMin=(CLOSE_HOUR-OPEN_HOUR)*60, segs=[], cursor=OPEN_HOUR*60;
+  list.forEach(function(b){
+    var bs=Math.max(toMin(b.start),OPEN_HOUR*60), be=Math.min(toMin(b.end),CLOSE_HOUR*60);
+    if (bs>cursor) segs.push({start:cursor,end:bs,free:true});
+    if (be>cursor){ segs.push({start:Math.max(cursor,bs),end:be,free:false}); cursor=be; }
+  });
+  if (cursor<CLOSE_HOUR*60) segs.push({start:cursor,end:CLOSE_HOUR*60,free:true});
+  html+='<div class="di-sec">1日の流れ（'+OPEN_HOUR+':00〜'+CLOSE_HOUR+':00）</div><div class="timeline">'+
+    segs.map(function(g){
+      var pct=(g.end-g.start)/totalMin*100;
+      var label=pct>=17 ? minToTime(g.start)+'〜'+minToTime(g.end) : '';
+      return '<div class="tl-seg '+(g.free?'free':'booked')+'" style="width:'+pct+'%" title="'+
+        minToTime(g.start)+'〜'+minToTime(g.end)+(g.free?' 空き':' 予約済み')+'">'+label+'</div>';
+    }).join('')+'</div>'+
+    '<div class="tl-ticks"><span>'+OPEN_HOUR+':00</span><span>12:00</span><span>15:00</span><span>18:00</span><span>21:00</span><span>'+CLOSE_HOUR+':00</span></div>';
+
+  // 空いている時間（タップで開始時刻に反映）
+  html+='<div class="di-sec">空いている時間'+(canPick?'（タップで開始時刻に入ります）':'')+'</div>';
+  if (!ranges.length || st.reason==='closed' || st.reason==='past'){
+    html+='<div class="di-none">空き時間はありません。</div>';
+  } else {
+    html+='<div class="free-chips">'+ranges.map(function(r){
+      var len=(r.end-r.start)/60;
+      var chosen=canPick && chosenStart===minToTime(r.start);
+      return '<button type="button" class="free-chip'+(chosen?' chosen':'')+'" data-start="'+minToTime(r.start)+
+        '" data-hours="'+len+'"'+(canPick?'':' disabled')+'>'+
+        '<span class="fc-time">'+minToTime(r.start)+'〜'+minToTime(r.end)+'</span>'+
+        '<span class="fc-len">'+len+'時間空き</span></button>';
+    }).join('')+'</div>';
+  }
+
+  // 1時間ごとの空き
+  html+='<div class="di-sec">1時間ごとの空き</div><div class="slot-grid">';
+  for (var h=OPEN_HOUR; h<CLOSE_HOUR; h++){
+    var t=pad(h)+':00', booked=!!overlaps(s,t,minToTime((h+1)*60));
+    var isChosen=canPick && !booked && chosenStart===t;
+    html+='<button type="button" class="slot '+(booked?'booked':'free')+(isChosen?' chosen':'')+
+      '" data-start="'+t+'"'+((booked||!canPick)?' disabled':'')+
+      ' aria-label="'+t+' '+(booked?'予約済み':'空き')+'">'+
+      '<span class="s-time">'+h+':00</span>'+
+      '<span class="s-mark">'+(booked?'× 予約済':'○ 空き')+'</span></button>';
+  }
+  html+='</div>';
+
+  // 予約済み一覧
+  html+='<div class="di-sec">この日の予約</div>';
+  if (!list.length) html+='<div class="di-none">予約はまだありません。</div>';
+  else html+='<div class="booked-list">'+list.map(function(b){
+    return '<div class="booked-row"><span class="b-time">'+esc(b.start)+'〜'+esc(b.end)+'</span>'+
+      '<span class="b-menu">'+esc(b.menuLabel)+'</span>'+
+      '<span class="badge '+esc(b.status)+'">'+(b.status==='pending'?'受付中':'確定')+'</span></div>';
+  }).join('')+'</div>';
+
+  el.innerHTML=html;
+  el.querySelectorAll('.free-chip[data-start]:not(:disabled)').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      pickStart(btn.dataset.start, parseInt(btn.dataset.hours,10)||1);
+    });
+  });
+  el.querySelectorAll('.slot[data-start]:not(:disabled)').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      // その時刻から連続して空いている時間数を上限にする
+      var startMin=toMin(btn.dataset.start), maxH=1;
+      for (var i=0;i<ranges.length;i++){
+        if (startMin>=ranges[i].start && startMin<ranges[i].end)
+          maxH=Math.floor((ranges[i].end-startMin)/60);
+      }
+      pickStart(btn.dataset.start, Math.max(1,maxH));
+    });
+  });
+}
+$('calPrev').addEventListener('click',function(){
+  state.monthCursor=new Date(state.monthCursor.getFullYear(),state.monthCursor.getMonth()-1,1);
+  renderCalendar();
+});
+$('calNext').addEventListener('click',function(){
+  state.monthCursor=new Date(state.monthCursor.getFullYear(),state.monthCursor.getMonth()+1,1);
+  renderCalendar();
+});
+</script>
+
+<script>
+'use strict';
+/* ---------- form setup ---------- */
+function fillSelect(el, options){
+  el.innerHTML=options.map(function(o){
+    return '<option value="'+esc(o.value)+'">'+esc(o.label)+'</option>';
+  }).join('');
+}
+function initFormOptions(){
+  var starts=[];
+  for (var h=OPEN_HOUR; h<CLOSE_HOUR; h++) starts.push({value:pad(h)+':00', label:h+':00'});
+  fillSelect($('startSel'), starts);
+  $('startSel').value='13:00';
+  var hours=[];
+  for (var i=1;i<=12;i++) hours.push({value:String(i), label:i+'時間'});
+  fillSelect($('hoursSel'), hours);
+  var people=[];
+  for (var p=1;p<=30;p++) people.push({value:String(p), label:p+'名'});
+  fillSelect($('peopleSel'), people);
+  var counts=[{value:'0',label:'なし'}];
+  for (var c=1;c<=5;c++) counts.push({value:String(c), label:c+'台'});
+  fillSelect($('optGuitar'), counts);
+  fillSelect($('optDrum'), counts);
+  ['startSel','hoursSel','peopleSel','optGuitar','optDrum','optOperator'].forEach(function(id){
+    $(id).addEventListener('change', updateForm);
+  });
+  ['nameIn','emailIn'].forEach(function(id){
+    $(id).addEventListener('input', function(){ showAlert('bookErr',''); });
+  });
+}
+function currentTimes(){
+  var m=menuById(state.menuId);
+  if (isDayMenu(m)) return { start:pad(OPEN_HOUR)+':00', end:pad(CLOSE_HOUR)+':00', hours:CLOSE_HOUR-OPEN_HOUR };
+  var start=$('startSel').value;
+  var hours = m.hoursFixed ? m.hoursFixed : parseInt($('hoursSel').value,10);
+  return { start:start, end:minToTime(toMin(start)+hours*60), hours:hours };
+}
+function optionInfo(){
+  var g=parseInt($('optGuitar').value,10)||0;
+  var d=parseInt($('optDrum').value,10)||0;
+  var o=parseInt($('optOperator').value,10)||0;
+  var parts=[], total=0;
+  if (g){ parts.push('ギター系レンタル×'+g); total+=500*g; }
+  if (d){ parts.push('ドラムレンタル×'+d); total+=1000*d; }
+  if (o){ parts.push('音響・照明オペレーター'); total+=10000; }
+  return { label:parts.join('、'), total:total };
+}
+function calcPrice(){
+  var m=menuById(state.menuId);
+  var people=parseInt($('peopleSel').value,10)||1;
+  var t=currentTimes();
+  var lines=[], base=null;
+  if (m.kind==='lesson'){
+    lines.push({label:m.name+'（60分）', value:'レッスン契約に準ずる'});
+  } else if (m.kind==='perPersonHour'){
+    base=m.unit*people*t.hours;
+    var raw=base;
+    if (m.min && base<m.min) base=m.min;
+    lines.push({label:m.name+' '+yen(m.unit)+'×'+people+'名×'+t.hours+'時間', value:yen(raw)});
+    if (base!==raw) lines.push({label:'最低料金の適用', value:yen(base)});
+  } else if (m.kind==='perPersonDay'){
+    base=m.unit*people;
+    lines.push({label:m.name+' '+yen(m.unit)+'×'+people+'名×1日', value:yen(base)});
+  } else if (m.kind==='perGroupDay'){
+    base=m.unit;
+    lines.push({label:m.name+'（1日）', value:yen(base)});
+  } else if (m.kind==='meeting'){
+    base=5000+Math.max(0,t.hours-1)*1000;
+    lines.push({label:'会議利用 初回1時間', value:yen(5000)});
+    if (t.hours>1) lines.push({label:'延長 '+(t.hours-1)+'時間×'+yen(1000), value:yen((t.hours-1)*1000)});
+  } else if (m.kind==='consult'){
+    lines.push({label:'レコーディング', value:'要相談'});
+  }
+  var opt = m.kind==='lesson' ? {label:'',total:0} : optionInfo();
+  if (opt.total) lines.push({label:'オプション（'+opt.label+'）', value:yen(opt.total)});
+  var total = base===null ? null : base+opt.total;
+  return { lines:lines, total:total, optionsLabel:opt.label, optionsTotal:opt.total };
+}
+function validateSelection(){
+  // returns {warn, error, ok}
+  var m=menuById(state.menuId), s=state.selectedDate, t=currentTimes();
+  if (!s) return { ok:false, warn:'カレンダーから日付を選んでください。' };
+  if (s<todayStr()) return { ok:false, error:'その日は過ぎています。別の日を選んでください。' };
+  if (isClosedStr(s)) return { ok:false, error:'その日は休みです。' };
+  if (isLessonDayStr(s) && state.userType!=='student')
+    return { ok:false, error:'その日はレッスン日（生専用）のため、一般の方は予約できません。' };
+  if (m.kind==='lesson' && !isLessonDayStr(s))
+    return { ok:false, error:'レッスンはレッスン日（黄色の日）のみ予約できます。' };
+  if (toMin(t.end)>CLOSE_HOUR*60)
+    return { ok:false, error:'終了時刻が営業終了（'+CLOSE_HOUR+':00）を超えています。開始時刻か利用時間を調整してください。' };
+  var hit=overlaps(s,t.start,t.end);
+  if (hit) return { ok:false, error:'その時間は既に予約が入っています（'+hit.start+'〜'+hit.end+' '+hit.menuLabel+'）。別の時間を選んでください。' };
+  return { ok:true };
+}
+function updateForm(){
+  var m=menuById(state.menuId);
+  var day=isDayMenu(m);
+  $('timeFields').style.display = day ? 'none' : '';
+  $('dayMenuInfo').style.display = day ? '' : 'none';
+  $('optionFields').style.display = m.kind==='lesson' ? 'none' : '';
+  $('hoursSel').disabled = !!m.hoursFixed;
+  if (m.hoursFixed) $('hoursSel').value=String(m.hoursFixed);
+
+  var t=currentTimes();
+  $('endInfo').textContent = m.kind==='lesson'
+    ? m.name+'は60分です。終了は '+t.end+' です。'
+    : '終了時刻は '+t.end+' です（営業時間 '+OPEN_HOUR+':00〜'+CLOSE_HOUR+':00）。';
+
+  $('selSummary').innerHTML = state.selectedDate
+    ? '<strong>'+esc(jpDate(state.selectedDate))+'</strong>　'+esc(m.name)+'　'+esc(t.start)+'〜'+esc(t.end)+
+      (isLessonDayStr(state.selectedDate)?'　<span class="badge student">レッスン日・生専用</span>':'')
+    : '日付を選んでください。';
+
+  var price=calcPrice();
+  var html=price.lines.map(function(l){
+    return '<div class="s-line"><span>'+esc(l.label)+'</span><span>'+esc(l.value)+'</span></div>';
+  }).join('');
+  html+='<div class="s-line s-total"><span>合計</span><span>'+
+    (price.total===null ? (price.optionsTotal? yen(price.optionsTotal)+'＋要相談分' : '要相談') : yen(price.total))+
+    '</span></div>';
+  $('priceSummary').innerHTML=html;
+
+  var v=validateSelection();
+  showAlert('bookWarn', v.warn||'');
+  if (v.error) showAlert('bookErr', v.error);
+  else if (!$('bookErr').dataset.keep) showAlert('bookErr','');
+  $('submitBtn').disabled=!v.ok;
+  renderDayInfo(); // 開始時刻の選択ハイライトを空き表示にも反映
+}
+
+/* ---------- submit ---------- */
+function makeDemoId(dateStr){
+  var chars='ABCDEFGHJKMNPQRSTUVWXYZ23456789', code='';
+  for (var i=0;i<4;i++) code+=chars.charAt(Math.floor(Math.random()*chars.length));
+  return 'SK-'+dateStr.replace(/-/g,'')+'-'+code;
+}
+$('submitBtn').addEventListener('click', function(){
+  var name=$('nameIn').value.trim(), email=$('emailIn').value.trim();
+  if (!name){ showAlert('bookErr','お名前を入力してください。'); $('nameIn').focus(); return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+    showAlert('bookErr','メールアドレスの形式をご確認ください。'); $('emailIn').focus(); return;
+  }
+  var v=validateSelection();
+  if (!v.ok){ showAlert('bookErr', v.error||v.warn||'入力をご確認ください。'); return; }
+
+  var m=menuById(state.menuId), t=currentTimes(), price=calcPrice();
+  var payload={
+    action:'create', date:state.selectedDate, start:t.start, end:t.end,
+    menu:m.id, menuLabel:m.name, userType:state.userType,
+    people:parseInt($('peopleSel').value,10)||1,
+    options:price.optionsLabel, total:price.total,
+    name:name, email:email, note:$('noteIn').value.trim()
+  };
+  var btn=$('submitBtn');
+  btn.disabled=true; btn.textContent='送信中…';
+  var done=function(res){
+    btn.textContent='この内容で予約する';
+    showResult(res);
+    refreshAvailability();
+  };
+  var fail=function(msg){
+    btn.disabled=false; btn.textContent='この内容で予約する';
+    showAlert('bookErr', msg);
+  };
+  if (isLive()){
+    apiPost(payload).then(function(j){
+      if (j.ok) done(j.reservation);
+      else { fail(j.error||'予約に失敗しました。'); refreshAvailability(); }
+    }).catch(function(){ fail('通信に失敗しました。時間をおいて再度お試しください。'); });
+  } else {
+    setTimeout(function(){
+      var res=Object.assign({}, payload, { id:makeDemoId(payload.date), status:'pending' });
+      delete res.action;
+      state.demoReservations.push(res);
+      done(res);
+    }, 350);
+  }
+});
+function statusLabel(s){
+  return s==='confirmed'?'確定':s==='cancelled'?'キャンセル済み':'受付中（承認待ち）';
+}
+function reservationKv(r){
+  return '<dt>予約番号</dt><dd>'+esc(r.id)+'</dd>'+
+    '<dt>日時</dt><dd>'+esc(jpDate(r.date))+' '+esc(r.start)+'〜'+esc(r.end)+'</dd>'+
+    '<dt>メニュー</dt><dd>'+esc(r.menuLabel)+'</dd>'+
+    '<dt>区分</dt><dd>'+(r.userType==='student'?'レッスン生':'一般')+'</dd>'+
+    '<dt>人数</dt><dd>'+esc(r.people)+'名</dd>'+
+    (r.options?'<dt>オプション</dt><dd>'+esc(r.options)+'</dd>':'')+
+    '<dt>料金</dt><dd>'+(r.total===null||r.total===undefined?'要相談':yen(Number(r.total)))+'</dd>'+
+    '<dt>お名前</dt><dd>'+esc(r.name)+'</dd>'+
+    '<dt>メール</dt><dd>'+esc(r.email)+'</dd>'+
+    (r.note?'<dt>備考</dt><dd>'+esc(r.note)+'</dd>':'')+
+    '<dt>状態</dt><dd>'+esc(statusLabel(r.status))+'</dd>';
+}
+function showResult(r){
+  $('resultCard').style.display='';
+  $('resultNum').textContent=r.id;
+  $('resultKv').innerHTML=reservationKv(r);
+  $('resultMail').textContent = isLive()
+    ? '受付完了メールを '+r.email+' へお送りしました。承認されると確定メールが届きます。'
+    : 'デモモードのため、メールは送信されていません。連携後は受付完了メールが自動で届きます。';
+  $('lkNum').value=r.id; $('lkEmail').value=r.email;
+  $('resultCard').scrollIntoView({behavior:'smooth',block:'start'});
+  toast('予約を受け付けました');
+}
+$('resultCheckBtn').addEventListener('click',function(){ switchTab('check'); doLookup(); });
+$('resultAgainBtn').addEventListener('click',function(){
+  $('resultCard').style.display='none';
+  state.selectedDate=null; renderCalendar(); updateForm();
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+
+/* ---------- lookup / cancel ---------- */
+function doLookup(){
+  var id=$('lkNum').value.trim(), email=$('lkEmail').value.trim();
+  showAlert('lkErr','');
+  if (!id || !email){ showAlert('lkErr','予約番号とメールアドレスを入力してください。'); return; }
+  var render=function(r){
+    state.lookup=r;
+    var html='<div class="res-item"><div class="r-top">'+
+      '<span class="r-date">'+esc(jpDate(r.date))+' '+esc(r.start)+'〜'+esc(r.end)+'</span>'+
+      '<span class="badge '+esc(r.status)+'">'+esc(statusLabel(r.status))+'</span></div>'+
+      '<dl class="kv">'+reservationKv(r)+'</dl>';
+    if (r.status!=='cancelled'){
+      html+='<div class="btn-row"><button class="btn danger" id="cancelMineBtn">この予約をキャンセルする</button></div>'+
+        '<div id="cancelConfirm"></div>';
+    }
+    html+='</div>';
+    $('lkResult').innerHTML=html;
+    var cb=$('cancelMineBtn');
+    if (cb) cb.addEventListener('click',function(){
+      $('cancelConfirm').innerHTML=
+        '<div class="alert warn show">本当にキャンセルしますか？この操作は取り消せません。</div>'+
+        '<div class="btn-row"><button class="btn danger" id="cancelYes">キャンセルを確定する</button>'+
+        '<button class="btn" id="cancelNo">やめる</button></div>';
+      $('cancelNo').addEventListener('click',function(){ $('cancelConfirm').innerHTML=''; });
+      $('cancelYes').addEventListener('click',cancelMine);
+    });
+  };
+  if (isLive()){
+    apiPost({action:'lookup',id:id,email:email}).then(function(j){
+      if (j.ok) render(j.reservation);
+      else { $('lkResult').innerHTML=''; showAlert('lkErr', j.error||'見つかりませんでした。'); }
+    }).catch(function(){ showAlert('lkErr','通信に失敗しました。'); });
+  } else {
+    var r=state.demoReservations.filter(function(x){
+      return x.id.toUpperCase()===id.toUpperCase() && x.email.toLowerCase()===email.toLowerCase();
+    })[0];
+    if (r) render(r);
+    else { $('lkResult').innerHTML=''; showAlert('lkErr','予約が見つかりません。予約番号とメールアドレスをご確認ください。'); }
+  }
+}
+function cancelMine(){
+  var r=state.lookup; if (!r) return;
+  var done=function(updated){
+    toast(isLive()?'キャンセル完了メールをお送りしました':'キャンセルしました（デモのためメール未送信）');
+    refreshAvailability();
+    $('lkNum').value=updated.id;
+    doLookup();
+  };
+  if (isLive()){
+    apiPost({action:'cancel',id:r.id,email:r.email}).then(function(j){
+      if (j.ok) done(j.reservation); else showAlert('lkErr', j.error||'キャンセルに失敗しました。');
+    }).catch(function(){ showAlert('lkErr','通信に失敗しました。'); });
+  } else {
+    var target=state.demoReservations.filter(function(x){ return x.id===r.id; })[0];
+    if (target) target.status='cancelled';
+    done(target||r);
+  }
+}
+$('lkBtn').addEventListener('click', doLookup);
+
+/* ---------- price tab ---------- */
+function renderPriceTab(){
+  $('priceBody').innerHTML=MENUS.map(function(m){
+    return '<tr><td>'+esc(m.name)+'</td><td class="p">'+esc(m.priceLabel)+'</td><td>'+esc(m.note)+'</td></tr>';
+  }).join('');
+}
+</script>
+
+<script>
+'use strict';
+/* ---------- admin ---------- */
+function adminSourceList(){
+  return isLive() ? state.adminList : state.demoReservations.slice();
+}
+function loadAdmin(){
+  if (!isLive()){ renderAdmin(); renderSettingsForm(); return Promise.resolve(); }
+  return apiPost({action:'adminList',passcode:state.passcode}).then(function(j){
+    if (!j.ok) throw new Error(j.error||'取得に失敗しました');
+    state.adminList=j.reservations||[];
+    state.lessonWeekdays=j.lessonWeekdays||[];
+    state.lessonDates=j.lessonDates||[];
+    state.closedDates=j.closedDates||[];
+    renderAdmin(); renderSettingsForm();
+  });
+}
+$('unlockBtn').addEventListener('click',function(){
+  var pass=$('passIn').value;
+  showAlert('passErr','');
+  if (!isLive()){
+    if (pass!==DEMO_PASSCODE){ showAlert('passErr','パスコードが違います。'); return; }
+    state.passcode=pass; state.adminUnlocked=true;
+    $('adminLock').style.display='none'; $('adminMain').style.display='';
+    loadAdmin();
+    return;
+  }
+  state.passcode=pass;
+  loadAdmin().then(function(){
+    state.adminUnlocked=true;
+    $('adminLock').style.display='none'; $('adminMain').style.display='';
+    toast('管理画面を開きました');
+  }).catch(function(e){ showAlert('passErr', e.message); });
+});
+$('passIn').addEventListener('keydown',function(e){ if (e.key==='Enter') $('unlockBtn').click(); });
+$('lockBtn').addEventListener('click',function(){
+  state.adminUnlocked=false; state.passcode=''; $('passIn').value='';
+  $('adminLock').style.display=''; $('adminMain').style.display='none';
+});
+document.querySelectorAll('#adminFilters button').forEach(function(b){
+  b.addEventListener('click',function(){
+    state.adminFilter=b.dataset.f;
+    document.querySelectorAll('#adminFilters button').forEach(function(x){
+      x.setAttribute('aria-pressed', x===b?'true':'false');
+    });
+    renderAdmin();
+  });
+});
+function renderAdmin(){
+  var list=adminSourceList().slice().sort(function(a,b){
+    return (a.date+a.start)<(b.date+b.start)?-1:1;
+  });
+  if (state.adminFilter!=='all')
+    list=list.filter(function(r){ return r.status===state.adminFilter; });
+  var el=$('adminList');
+  if (!list.length){ el.innerHTML='<p class="muted" style="margin-top:14px">該当する予約はありません。</p>'; return; }
+  el.innerHTML=list.map(function(r){
+    var actions='';
+    if (r.status==='pending')
+      actions+='<button class="btn small-btn navy" data-act="approve" data-id="'+esc(r.id)+'">承認して確定</button>';
+    if (r.status!=='cancelled')
+      actions+='<button class="btn small-btn danger" data-act="cancel" data-id="'+esc(r.id)+'">キャンセル</button>';
+    return '<div class="res-item"><div class="r-top">'+
+      '<span class="r-date">'+esc(jpDate(r.date))+' '+esc(r.start)+'〜'+esc(r.end)+'</span>'+
+      '<span class="badge '+esc(r.status)+'">'+esc(statusLabel(r.status))+'</span>'+
+      (r.userType==='student'?'<span class="badge student">レッスン生</span>':'<span class="badge">一般</span>')+
+      '</div><dl class="kv">'+reservationKv(r)+'</dl>'+
+      (actions?'<div class="btn-row">'+actions+'</div>':'')+'</div>';
+  }).join('');
+  el.querySelectorAll('button[data-act]').forEach(function(b){
+    b.addEventListener('click',function(){ adminAction(b.dataset.act,b.dataset.id); });
+  });
+}
+function adminAction(act,id){
+  var status = act==='approve' ? 'confirmed' : 'cancelled';
+  if (!isLive()){
+    var r=state.demoReservations.filter(function(x){ return x.id===id; })[0];
+    if (r) r.status=status;
+    toast(act==='approve'?'確定しました（デモのためメール未送信）':'キャンセルしました（デモのためメール未送信）');
+    renderAdmin(); refreshAvailability();
+    return;
+  }
+  apiPost({action:act==='approve'?'adminApprove':'adminCancel',passcode:state.passcode,id:id})
+    .then(function(j){
+      if (!j.ok){ toast(j.error||'失敗しました'); return; }
+      toast(act==='approve'?'確定メールをお送りしました':'キャンセルメールをお送りしました');
+      loadAdmin(); refreshAvailability();
+    })
+    .catch(function(){ toast('通信に失敗しました'); });
+}
+
+/* ---------- admin settings ---------- */
+function renderSettingsForm(){
+  var names=['日','月','火','水','木','金','土'];
+  $('weekdayRow').innerHTML=names.map(function(n,i){
+    var checked=state.lessonWeekdays.indexOf(i)>=0?' checked':'';
+    return '<label><input type="checkbox" value="'+i+'"'+checked+' aria-label="'+n+'曜日をレッスン日にする">'+n+'曜</label>';
+  }).join('');
+  renderChips('lessonDateChips', state.lessonDates, 'lesson');
+  renderChips('closedDateChips', state.closedDates, 'closed');
+}
+function renderChips(elId, dates, kind){
+  var el=$(elId);
+  if (!dates.length){ el.innerHTML='<span class="small">なし</span>'; return; }
+  el.innerHTML=dates.slice().sort().map(function(d){
+    return '<span class="chip">'+esc(jpDate(d))+
+      '<button data-kind="'+kind+'" data-date="'+esc(d)+'" aria-label="'+esc(d)+'を削除">×</button></span>';
+  }).join('');
+  el.querySelectorAll('button').forEach(function(b){
+    b.addEventListener('click',function(){
+      var arr = b.dataset.kind==='lesson' ? state.lessonDates : state.closedDates;
+      var i=arr.indexOf(b.dataset.date);
+      if (i>=0) arr.splice(i,1);
+      renderSettingsForm();
+    });
+  });
+}
+$('addLessonDate').addEventListener('click',function(){
+  var v=$('lessonDateIn').value;
+  if (!v){ toast('日付を選んでください'); return; }
+  if (state.lessonDates.indexOf(v)<0) state.lessonDates.push(v);
+  $('lessonDateIn').value=''; renderSettingsForm();
+});
+$('addClosedDate').addEventListener('click',function(){
+  var v=$('closedDateIn').value;
+  if (!v){ toast('日付を選んでください'); return; }
+  if (state.closedDates.indexOf(v)<0) state.closedDates.push(v);
+  $('closedDateIn').value=''; renderSettingsForm();
+});
+$('saveSettingsBtn').addEventListener('click',function(){
+  var weekdays=[];
+  $('weekdayRow').querySelectorAll('input:checked').forEach(function(c){ weekdays.push(+c.value); });
+  state.lessonWeekdays=weekdays;
+  var apply=function(msg){
+    toast(msg);
+      renderCalendar(); updateForm();
+  };
+  if (!isLive()){ apply('設定を反映しました（デモのため保存はされません）'); return; }
+  apiPost({action:'saveSettings',passcode:state.passcode,
+    lessonWeekdays:state.lessonWeekdays,lessonDates:state.lessonDates,closedDates:state.closedDates})
+    .then(function(j){
+      if (j.ok) apply('設定を保存しました');
+      else toast(j.error||'保存に失敗しました');
+    })
+    .catch(function(){ toast('通信に失敗しました'); });
+});
+
+/* ---------- setup / connection ---------- */
+function updateModePill(){
+  var pill=$('modePill');
+  pill.classList.toggle('live', isLive());
+  $('modeText').textContent = isLive() ? '連携モード（スプレッドシート保存）' : 'デモモード';
+  $('demoPassHint').style.display = isLive() ? 'none' : '';
+}
+$('connectBtn').addEventListener('click',function(){
+  var url=$('apiUrlIn').value.trim();
+  showAlert('apiErr',''); showAlert('apiOk','');
+  if (!/^https:\/\/script\.google\.com\//.test(url)){
+    showAlert('apiErr','Apps ScriptのウェブアプリURL（https://script.google.com/macros/s/…/exec）を貼ってください。');
+    return;
+  }
+  var prev=state.apiUrl;
+  state.apiUrl=url;
+  $('connectBtn').disabled=true; $('connectBtn').textContent='接続中…';
+  apiGetAvailability().then(function(){
+    $('connectBtn').disabled=false; $('connectBtn').textContent='接続して連携モードにする';
+    updateModePill(); renderCalendar(); updateForm();
+    showAlert('apiOk','接続できました。予約はスプレッドシートに保存され、確認メールが自動送信されます。');
+    toast('連携モードになりました');
+  }).catch(function(e){
+    state.apiUrl=prev;
+    $('connectBtn').disabled=false; $('connectBtn').textContent='接続して連携モードにする';
+    showAlert('apiErr','接続できませんでした。デプロイ設定（アクセス：全員）とURLをご確認ください。'+(e&&e.message?'（'+e.message+'）':''));
+  });
+});
+$('demoBtn').addEventListener('click',function(){
+  state.apiUrl=''; $('apiUrlIn').value='';
+  showAlert('apiErr',''); showAlert('apiOk','');
+  seedDemo(); updateModePill(); renderCalendar(); updateForm();
+  toast('デモモードに戻しました');
+});
+$('copyCodeBtn').addEventListener('click',function(){
+  var ta=$('gasCode');
+  var done=function(){ toast('Apps Scriptコードをコピーしました'); };
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(ta.value).then(done).catch(function(){
+      ta.select(); document.execCommand('copy'); done();
+    });
+  } else { ta.select(); document.execCommand('copy'); done(); }
+});
+$('dlCodeBtn').addEventListener('click',function(){
+  var blob=new Blob([$('gasCode').value],{type:'text/plain;charset=utf-8'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='studio-skale-reservation.gs';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); },1000);
+});
+
+/* ---------- init ---------- */
+(function init(){
+  var now=new Date();
+  state.monthCursor=new Date(now.getFullYear(),now.getMonth(),1);
+  $('gasCode').value=$('gasSource').textContent.trim();
+  if (state.apiUrl) $('apiUrlIn').value=state.apiUrl;
+  seedDemo();
+  initFormOptions();
+  renderMenus();
+  renderPriceTab();
+  updateModePill();
+  renderCalendar();
+  updateForm();
+  if (isLive()) refreshAvailability();
+})();
+</script>
+</body>
+</html>
