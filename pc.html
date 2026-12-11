@@ -276,7 +276,7 @@ footer{margin-top:34px;color:var(--sub);font-size:12.5px;text-align:center}
     <button role="tab" aria-selected="false" data-tab="check">確認・キャンセル</button>
     <button role="tab" aria-selected="false" data-tab="price">料金</button>
     <button role="tab" aria-selected="false" data-tab="admin">管理</button>
-    <button role="tab" aria-selected="false" data-tab="setup">セットアップ</button>
+    
   </nav>
 
   <!-- ============ 予約 ============ -->
@@ -478,73 +478,7 @@ footer{margin-top:34px;color:var(--sub);font-size:12.5px;text-align:center}
     </div>
   </section>
 
-  <!-- ============ セットアップ ============ -->
-  <section class="panel" id="panel-setup">
-    <div class="card">
-      <h2>公開セットアップ（Googleスプレッドシート連携）</h2>
-      <p class="muted">予約データの保存先はGoogleスプレッドシートです。下の手順でApps Scriptを公開し、発行されたURLをこのページに貼ると、誰でも開ける公開ページとして使えます。URLが未設定の間は、このページ内だけで動く<strong>デモモード</strong>です（予約は保存されません）。</p>
-
-      <ol class="steps">
-        <li>
-          <div class="st-title">スプレッドシートを作る</div>
-          <p>Googleドライブで新しいスプレッドシートを作成し、名前を「Studio SKale 予約」などにします。シートの中身は空で大丈夫です（予約用シートは自動で作られます）。</p>
-        </li>
-        <li>
-          <div class="st-title">Apps Scriptにコードを貼る</div>
-          <p>スプレッドシートのメニュー「拡張機能 → Apps Script」を開き、最初からあるコードを全部消して、下のコードを貼り付けます。</p>
-          <p>貼ったら冒頭の <code>ADMIN_PASSCODE</code>（管理パスコード）と <code>OWNER_EMAIL</code>（予約通知を受け取るメール）を自分のものに書き換えて保存します。</p>
-        </li>
-        <li>
-          <div class="st-title">ウェブアプリとして公開する</div>
-          <p>Apps Script右上の「デプロイ → 新しいデプロイ」を選び、種類は「ウェブアプリ」。設定は次のとおりです。</p>
-          <p>・次のユーザーとして実行：<strong>自分</strong><br>・アクセスできるユーザー：<strong>全員</strong></p>
-          <p>「デプロイ」を押すとGoogleの承認画面が出ます。メール送信（確認メールの自動返信）に使うので、許可してください。</p>
-        </li>
-        <li>
-          <div class="st-title">URLをこのページに貼る</div>
-          <p>デプロイ後に表示される「ウェブアプリURL」（<code>https://script.google.com/macros/s/…/exec</code>）をコピーして、下の「連携URL」に貼り、「接続して連携モードにする」を押します。</p>
-          <p>自分のサイトにこのページのHTMLを置く場合は、HTML内の <code>CONFIG.API_URL</code> にURLを書いておくと、開いた時点で連携モードになります。</p>
-        </li>
-        <li>
-          <div class="st-title">動作確認</div>
-          <p>テスト予約を1件入れて、スプレッドシートに記録されること・確認メールが届くことを確かめます。管理画面のパスコードは手順2で設定したものになります。</p>
-          <p>コードを直したときは「デプロイ → デプロイを管理 → 編集 → バージョン：新しいバージョン」で再デプロイしてください（URLは変わりません）。</p>
-        </li>
-      </ol>
-    </div>
-
-    <div class="card">
-      <h2>連携URL</h2>
-      <div class="field">
-        <label for="apiUrlIn">Apps Script ウェブアプリURL</label>
-        <input type="text" id="apiUrlIn" placeholder="https://script.google.com/macros/s/…/exec" />
-      </div>
-      <div class="alert err" id="apiErr"></div>
-      <div class="alert ok" id="apiOk"></div>
-      <div class="btn-row">
-        <button class="btn navy" id="connectBtn">接続して連携モードにする</button>
-        <button class="btn" id="demoBtn">デモモードに戻す</button>
-      </div>
-      <p class="small" style="margin-top:12px">スプレッドシート自体は公開しないでください。予約者の名前・メールが入ります。公開するのはウェブアプリURLだけです。</p>
-    </div>
-
-    <div class="card">
-      <h2>Apps Script コード</h2>
-      <p class="muted">手順2で貼り付けるコードです。予約の保存・空き判定・キャンセル・確認メール送信（MailApp）・管理画面用APIが入っています。</p>
-      <div class="btn-row" style="margin:12px 0">
-        <button class="btn navy" id="copyCodeBtn">コードをコピー</button>
-        <button class="btn" id="dlCodeBtn">ファイルで保存（.gs）</button>
-      </div>
-      <textarea class="code" id="gasCode" readonly spellcheck="false"></textarea>
-    </div>
-  </section>
-
-  <footer>Studio SKale / Office SK — ご不明点はお気軽にお問い合わせください。</footer>
-</div>
-
-<div class="toast" id="toast" role="status"></div>
-
-<script type="text/plain" id="gasSource">// ============================================================
+  <script type="text/plain" id="gasSource">// ============================================================
 // Studio SKale 予約管理システム（Google Apps Script）
 // スプレッドシートの「拡張機能 → Apps Script」に貼り付けて使います。
 // デプロイ：ウェブアプリ／実行ユーザー「自分」／アクセス「全員」
@@ -1676,7 +1610,7 @@ function updateModePill(){
   $('modeText').textContent = isLive() ? '連携モード（スプレッドシート保存）' : 'デモモード';
   $('demoPassHint').style.display = isLive() ? 'none' : '';
 }
-$('connectBtn').addEventListener('click',function(){
+var _el_connectBtn=$('connectBtn'); if(_el_connectBtn) _el_connectBtn.addEventListener('click',function(){
   var url=$('apiUrlIn').value.trim();
   showAlert('apiErr',''); showAlert('apiOk','');
   if (!/^https:\/\/script\.google\.com\//.test(url)){
@@ -1697,13 +1631,13 @@ $('connectBtn').addEventListener('click',function(){
     showAlert('apiErr','接続できませんでした。デプロイ設定（アクセス：全員）とURLをご確認ください。'+(e&&e.message?'（'+e.message+'）':''));
   });
 });
-$('demoBtn').addEventListener('click',function(){
+var _el_demoBtn=$('demoBtn'); if(_el_demoBtn) _el_demoBtn.addEventListener('click',function(){
   state.apiUrl=''; $('apiUrlIn').value='';
   showAlert('apiErr',''); showAlert('apiOk','');
   seedDemo(); updateModePill(); renderCalendar(); updateForm();
   toast('デモモードに戻しました');
 });
-$('copyCodeBtn').addEventListener('click',function(){
+var _el_copyCodeBtn=$('copyCodeBtn'); if(_el_copyCodeBtn) _el_copyCodeBtn.addEventListener('click',function(){
   var ta=$('gasCode');
   var done=function(){ toast('Apps Scriptコードをコピーしました'); };
   if (navigator.clipboard && navigator.clipboard.writeText){
@@ -1712,7 +1646,7 @@ $('copyCodeBtn').addEventListener('click',function(){
     });
   } else { ta.select(); document.execCommand('copy'); done(); }
 });
-$('dlCodeBtn').addEventListener('click',function(){
+var _el_dlCodeBtn=$('dlCodeBtn'); if(_el_dlCodeBtn) _el_dlCodeBtn.addEventListener('click',function(){
   var blob=new Blob([$('gasCode').value],{type:'text/plain;charset=utf-8'});
   var a=document.createElement('a');
   a.href=URL.createObjectURL(blob);
@@ -1725,8 +1659,8 @@ $('dlCodeBtn').addEventListener('click',function(){
 (function init(){
   var now=new Date();
   state.monthCursor=new Date(now.getFullYear(),now.getMonth(),1);
-  $('gasCode').value=$('gasSource').textContent.trim();
-  if (state.apiUrl) $('apiUrlIn').value=state.apiUrl;
+  if($('gasCode')&&$('gasSource')) $('gasCode').value=$('gasSource').textContent.trim();
+  if (state.apiUrl && $('apiUrlIn')) $('apiUrlIn').value=state.apiUrl;
   seedDemo();
   initFormOptions();
   renderMenus();
