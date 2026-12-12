@@ -1767,6 +1767,14 @@ var _el_dlCodeBtn=$('dlCodeBtn'); if(_el_dlCodeBtn) _el_dlCodeBtn.addEventListen
 })();
 </script>
 
+<div class="bottom-bar" id="bottomBar">
+  <div class="bb-summary" id="bbSummary"></div>
+  <div class="bb-actions">
+    <button type="button" class="bb-back" id="bbBack">‹ 戻る</button>
+    <button type="button" class="bb-next" id="bbNext">日付を選ぶ ›</button>
+  </div>
+</div>
+
 <script>
 'use strict';
 /* スマホ版ステップ制御（メニュー→日付→時間→名前・メール→完了） */
@@ -1816,6 +1824,7 @@ function stepReady(){
 }
 function updateBottom(){
   var bar = $('bottomBar');
+  if (!bar) return;
   var inBook = $('panel-book').classList.contains('active');
   bar.classList.toggle('hide', !inBook);
   if (!inBook) return;
@@ -1835,8 +1844,8 @@ function updateBottom(){
   $('bbBack').disabled = curStep === 1;
   $('bbBack').style.display = curStep === 5 ? 'none' : '';
 }
-$('bbBack').addEventListener('click',function(){ if (curStep > 1) goStep(curStep - 1); });
-$('bbNext').addEventListener('click',function(){
+var _bbBackEl=$('bbBack'); if(_bbBackEl) _bbBackEl.addEventListener('click',function(){ if (curStep > 1) goStep(curStep - 1); });
+var _bbNextEl=$('bbNext'); if(_bbNextEl) _bbNextEl.addEventListener('click',function(){
   if (curStep < 4) goStep(curStep + 1);
   else if (curStep === 4) $('submitBtn').click();
   else $('resultAgainBtn').click();
