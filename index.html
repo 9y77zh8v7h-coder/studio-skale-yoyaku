@@ -10,7 +10,7 @@
 :root{
   --bg:#f4f5f7; --surface:#ffffff; --surface2:#eef0f4; --ink:#17202e; --sub:#5b6575;
   --line:#dde1e8; --navy:#16283f; --navy-ink:#ffffff; --teal:#0d7a6f; --teal-soft:#e2f2ef;
-  --amber:#e9a800; --lesson-bg:#fff3c2; --lesson-line:#e3b505; --lesson-ink:#6d5200;
+  --amber:#e9a800; --lesson-bg:#fff3c2; --lesson-line:#e3b505; --lesson-ink:#6d5200; --lesson-a-bg:#dbeafe; --lesson-a-line:#3a6fd8; --lesson-a-ink:#17406e; --lesson-b-bg:#ffe3ec; --lesson-b-line:#d6336c; --lesson-b-ink:#6e1230;
   --red:#c0392b; --red-soft:#fdecea; --green:#1e7d46; --green-soft:#e6f4ec;
   --radius:14px; --shadow:0 1px 3px rgba(20,30,50,.07),0 6px 20px rgba(20,30,50,.05);
 }
@@ -18,7 +18,7 @@
   :root{
     --bg:#10141b; --surface:#1a2029; --surface2:#232b37; --ink:#eef1f6; --sub:#a7b0bf;
     --line:#2e3745; --navy:#dbe7f5; --navy-ink:#12233a; --teal:#3ec6b4; --teal-soft:#173a36;
-    --lesson-bg:#4a3d0d; --lesson-line:#c99a06; --lesson-ink:#ffe08a;
+    --lesson-bg:#4a3d0d; --lesson-line:#c99a06; --lesson-ink:#ffe08a; --lesson-a-bg:#1e3a5f; --lesson-a-line:#5b8def; --lesson-a-ink:#bcd6ff; --lesson-b-bg:#4a1f30; --lesson-b-line:#e05b8a; --lesson-b-ink:#ffc7d9;
     --red:#ff8a7a; --red-soft:#452320; --green:#6fd598; --green-soft:#1d3a2a;
     --shadow:none;
   }
@@ -108,6 +108,16 @@ button{cursor:pointer}
 .day.lesson{background:var(--lesson-bg);border-color:var(--lesson-line)}
 .day.lesson .d-tag{background:var(--lesson-line);color:#fff}
 @media (prefers-color-scheme: dark){.day.lesson .d-tag{color:#2a2000}}
+.day.lesson-a{background:var(--lesson-a-bg);border-color:var(--lesson-a-line)}
+.day.lesson-b{background:var(--lesson-b-bg);border-color:var(--lesson-b-line)}
+.day.lesson-ab{background:linear-gradient(135deg,var(--lesson-a-bg) 0 50%,var(--lesson-b-bg) 50% 100%);border-color:var(--lesson-a-line)}
+.day .d-tag.tag-a{background:var(--lesson-a-line);color:#fff}
+.day .d-tag.tag-b{background:var(--lesson-b-line);color:#fff}
+.day.lesson-a.unbookable,.day.lesson-b.unbookable,.day.lesson-ab.unbookable{opacity:.85}
+.legend .sw.lesson-a{background:var(--lesson-a-bg);border-color:var(--lesson-a-line)}
+.legend .sw.lesson-b{background:var(--lesson-b-bg);border-color:var(--lesson-b-line)}
+.badge.lesson-a{background:var(--lesson-a-bg);color:var(--lesson-a-ink);border:1px solid var(--lesson-a-line)}
+.badge.lesson-b{background:var(--lesson-b-bg);color:var(--lesson-b-ink);border:1px solid var(--lesson-b-line)}
 .day.selected{border-color:var(--teal);box-shadow:0 0 0 2.5px var(--teal) inset}
 .day.unbookable{opacity:.5}
 .day.lesson.unbookable{opacity:.8}
@@ -375,9 +385,9 @@ footer{padding-bottom:8px}
     </ol>
     <div class="card step-pane" data-step="1">
       <h2>メニューを選ぶ</h2>
-      <p class="muted">まず、レッスン生か一般の方か選んでください。黄色のレッスン日はレッスン生だけが予約できます。</p>
+      <p class="muted">まず、レッスン生か一般の方か選んでください。レッスン日はレッスン生だけが予約できます。</p>
       <div class="seg" role="group" aria-label="利用者区分">
-        <button id="utStudent" aria-pressed="true">レッスン生<small>レッスン日（黄色）も予約できます</small></button>
+        <button id="utStudent" aria-pressed="true">レッスン生<small>レッスン日（青・ピンク）も予約できます</small></button>
         <button id="utGeneral" aria-pressed="false">一般の方<small>レッスン日はご利用いただけません</small></button>
       </div>
       <h3>科目・メニュー</h3>
@@ -387,7 +397,7 @@ footer{padding-bottom:8px}
     <div class="book-grid">
       <div class="card step-pane" data-step="2">
         <h2>日付を選ぶ</h2>
-        <p class="muted" style="margin-bottom:12px">日付をタップすると、その日の空き状況が下に大きく出ます。黄色はレッスン日（生専用）です。</p>
+        <p class="muted" style="margin-bottom:12px">日付をタップすると、その日の空き状況が下に大きく出ます。青はサックス系、ピンクは三味線のレッスン日（生専用）です。</p>
         <div class="cal-head">
           <span class="cal-title" id="calTitle"></span>
           <button class="cal-nav" id="calPrev" aria-label="前の月">‹</button>
@@ -397,7 +407,8 @@ footer{padding-bottom:8px}
         <div class="cal-grid" id="calGrid" style="margin-top:5px"></div>
         <div class="legend">
           <span>○ 空きあり</span><span>△ 一部予約済み</span><span>× 満員・休み</span>
-          <span><span class="sw lesson"></span>レッスン日（生専用）</span>
+          <span><span class="sw lesson-a"></span>サックス系レッスン日（生専用）</span>
+          <span><span class="sw lesson-b"></span>三味線レッスン日（生専用）</span>
           <span class="tap-hint">日付をタップすると、その日の空き時間と予約状況が下に大きく出ます。</span>
         </div>
         <div class="day-info" id="dayInfo"></div>
@@ -553,15 +564,23 @@ footer{padding-bottom:8px}
 
       <div class="card">
         <h2>レッスン日・休みの設定</h2>
-        <p class="muted">レッスン日はカレンダーで黄色＋「生専用」になり、一般の方は予約できません。レッスン生のみ予約できます。</p>
-        <h3>毎週のレッスン曜日</h3>
-        <div class="weekday-row" id="weekdayRow"></div>
-        <h3>特定日のレッスン日を追加</h3>
+        <p class="muted">レッスン日はカレンダーで色分け（青＝サックス・ソルフェージュ・音大受験、ピンク＝三味線）され、一般の方は予約できません。レッスン生のみ予約できます。</p>
+        <h3>サックス・ソルフェージュ・音大受験（青）</h3>
+        <p class="small">毎週のレッスン曜日</p>
+        <div class="weekday-row" id="weekdayRowA"></div>
         <div class="row2">
-          <div class="field"><label for="lessonDateIn">日付</label><input type="date" id="lessonDateIn" /></div>
-          <div class="field"><label>&nbsp;</label><button class="btn small-btn" id="addLessonDate" style="width:100%">追加する</button></div>
+          <div class="field"><label for="lessonDateInA">特定日を追加</label><input type="date" id="lessonDateInA" /></div>
+          <div class="field"><label>&nbsp;</label><button class="btn small-btn" id="addLessonDateA" style="width:100%">追加する</button></div>
         </div>
-        <div class="date-chips" id="lessonDateChips"></div>
+        <div class="date-chips" id="lessonDateChipsA"></div>
+        <h3>三味線（ピンク）</h3>
+        <p class="small">毎週のレッスン曜日</p>
+        <div class="weekday-row" id="weekdayRowB"></div>
+        <div class="row2">
+          <div class="field"><label for="lessonDateInB">特定日を追加</label><input type="date" id="lessonDateInB" /></div>
+          <div class="field"><label>&nbsp;</label><button class="btn small-btn" id="addLessonDateB" style="width:100%">追加する</button></div>
+        </div>
+        <div class="date-chips" id="lessonDateChipsB"></div>
         <h3>休み（予約不可日）</h3>
         <div class="row2">
           <div class="field"><label for="closedDateIn">日付</label><input type="date" id="closedDateIn" /></div>
@@ -602,7 +621,7 @@ try {
 if (action === 'availability') {
 var s = getSettings();
 return jsonOut({ ok: true, booked: activeBookings(),
-lessonWeekdays: s.lessonWeekdays, lessonDates: s.lessonDates, closedDates: s.closedDates});
+lessonWeekdays: s.lessonWeekdays, lessonDates: s.lessonDates, closedDates: s.closedDates, lessonWeekdaysA: s.lessonWeekdaysA, lessonDatesA: s.lessonDatesA, lessonWeekdaysB: s.lessonWeekdaysB, lessonDatesB: s.lessonDatesB});
 }
 return jsonOut({ ok: true, message: SHOP_NAME + ' reservation API'});
 } catch (err) {
@@ -656,17 +675,26 @@ sh.appendRow(['key', 'value']);
 sh.appendRow(['lessonWeekdays', JSON.stringify([3, 6])]); // 水・土（0=日〜6=土）
 sh.appendRow(['lessonDates', '[]']);
 sh.appendRow(['closedDates', '[]']);
+sh.appendRow(['lessonWeekdaysA', '[]']);
+sh.appendRow(['lessonDatesA', '[]']);
+sh.appendRow(['lessonWeekdaysB', '[]']);
+sh.appendRow(['lessonDatesB', '[]']);
 }
 return sh;
 }
 function getSettings() {
 var rows = setSheet().getDataRange().getValues();
-var out = { lessonWeekdays: [3, 6], lessonDates: [], closedDates: []};
+var out = { lessonWeekdays: [3, 6], lessonDates: [], closedDates: [],
+lessonWeekdaysA: null, lessonDatesA: null, lessonWeekdaysB: null, lessonDatesB: null};
 for (var i = 1; i < rows.length; i++) {
 if (out.hasOwnProperty(rows[i][0])) {
 try { out[rows[i][0]] = JSON.parse(rows[i][1]);} catch (e) {}
 }
 }
+if (out.lessonWeekdaysA===null) out.lessonWeekdaysA = out.lessonWeekdays;
+if (out.lessonDatesA===null) out.lessonDatesA = out.lessonDates;
+if (out.lessonWeekdaysB===null) out.lessonWeekdaysB = out.lessonWeekdays;
+if (out.lessonDatesB===null) out.lessonDatesB = out.lessonDates;
 return out;
 }
 function saveSettings(body) {
@@ -675,7 +703,11 @@ var sh = setSheet();
 var values = {
 lessonWeekdays: JSON.stringify(body.lessonWeekdays || []),
 lessonDates: JSON.stringify(body.lessonDates || []),
-closedDates: JSON.stringify(body.closedDates || [])
+closedDates: JSON.stringify(body.closedDates || []),
+lessonWeekdaysA: JSON.stringify(body.lessonWeekdaysA || body.lessonWeekdays || []),
+lessonDatesA: JSON.stringify(body.lessonDatesA || body.lessonDates || []),
+lessonWeekdaysB: JSON.stringify(body.lessonWeekdaysB || body.lessonWeekdays || []),
+lessonDatesB: JSON.stringify(body.lessonDatesB || body.lessonDates || [])
 };
 var rows = sh.getDataRange().getValues();
 var seen = {};
@@ -721,6 +753,14 @@ if (s.lessonDates.indexOf(dateStr) >= 0) return true;
 var d = new Date(dateStr + 'T00:00:00+09:00');
 return s.lessonWeekdays.indexOf(d.getDay()) >= 0;
 }
+function isLessonDayFor(dateStr, s, menuId) {
+var wd = menuId === 'lesson-shamisen' ? s.lessonWeekdaysB : s.lessonWeekdaysA;
+var dt = menuId === 'lesson-shamisen' ? s.lessonDatesB : s.lessonDatesA;
+if (!wd || !dt) return isLessonDay(dateStr, s);
+if (dt.indexOf(dateStr) >= 0) return true;
+var d = new Date(dateStr + 'T00:00:00+09:00');
+return wd.indexOf(d.getDay()) >= 0;
+}
 function overlaps(dateStr, start, end, excludeId) {
 var s1 = toMin(start), e1 = toMin(end);
 var list = allReservations();
@@ -743,7 +783,7 @@ var lesson = isLessonDay(b.date, s);
 if (lesson && b.userType!== 'student') {
 return { ok: false, error: 'その日はレッスン日（生専用）のため、一般の方は予約できません'};
 }
-if (String(b.menu).indexOf('lesson') === 0 &&!lesson) {
+if (String(b.menu).indexOf('lesson') === 0 && !isLessonDayFor(b.date, s, String(b.menu))) {
 return { ok: false, error: 'レッスンはレッスン日のみ予約できます'};
 }
 if (toMin(b.start) < OPEN_HOUR * 60 || toMin(b.end) > CLOSE_HOUR * 60 || toMin(b.end) <= toMin(b.start)) {
@@ -815,7 +855,7 @@ var list = allReservations().map(publicObj);
 list.sort(function (a, c) { return (a.date + a.start) < (c.date + c.start)? -1: 1;});
 var s = getSettings();
 return { ok: true, reservations: list,
-lessonWeekdays: s.lessonWeekdays, lessonDates: s.lessonDates, closedDates: s.closedDates};
+lessonWeekdays: s.lessonWeekdays, lessonDates: s.lessonDates, closedDates: s.closedDates, lessonWeekdaysA: s.lessonWeekdaysA, lessonDatesA: s.lessonDatesA, lessonWeekdaysB: s.lessonWeekdaysB, lessonDatesB: s.lessonDatesB};
 }
 function adminSetStatus(b, status) {
 if (b.passcode!== ADMIN_PASSCODE) return { ok: false, error: 'パスコードが違います'};
@@ -868,10 +908,10 @@ var OPEN_HOUR = 9, CLOSE_HOUR = 22;
 var DEMO_PASSCODE = '1234';
 
 var MENUS = [
-  { id:'lesson-shamisen', name:'三味線レッスン', kind:'lesson', priceLabel:'レッスン契約に準ずる', note:'レッスン生専用・レッスン日のみ', studentOnly:true, hoursFixed:1 },
-  { id:'lesson-sax',      name:'サックスレッスン', kind:'lesson', priceLabel:'レッスン契約に準ずる', note:'レッスン生専用・レッスン日のみ', studentOnly:true, hoursFixed:1 },
-  { id:'lesson-solfege',  name:'ソルフェージュ',   kind:'lesson', priceLabel:'レッスン契約に準ずる', note:'レッスン生専用・レッスン日のみ', studentOnly:true, hoursFixed:1 },
-  { id:'lesson-ondai',    name:'音大受験',         kind:'lesson', priceLabel:'レッスン契約に準ずる', note:'音大受験対策・レッスン生専用・レッスン日のみ', studentOnly:true, hoursFixed:1 },
+  { id:'lesson-shamisen', name:'三味線レッスン', kind:'lesson', group:'B', priceLabel:'レッスン契約に準ずる', note:'レッスン生専用・レッスン日のみ', studentOnly:true, hoursFixed:1 },
+  { id:'lesson-sax',      name:'サックスレッスン', kind:'lesson', group:'A', priceLabel:'レッスン契約に準ずる', note:'レッスン生専用・レッスン日のみ', studentOnly:true, hoursFixed:1 },
+  { id:'lesson-solfege',  name:'ソルフェージュ',   kind:'lesson', group:'A', priceLabel:'レッスン契約に準ずる', note:'レッスン生専用・レッスン日のみ', studentOnly:true, hoursFixed:1 },
+  { id:'lesson-ondai',    name:'音大受験',         kind:'lesson', group:'A', priceLabel:'レッスン契約に準ずる', note:'音大受験対策・レッスン生専用・レッスン日のみ', studentOnly:true, hoursFixed:1 },
   { id:'space',   name:'スペースレンタル',          kind:'perPersonHour', unit:500,  min:1000, priceLabel:'500円／人・時間（最低1,000円）', note:'会議・撮影・教室など' },
   { id:'band',    name:'バンド・個人練習',          kind:'perPersonHour', unit:1000, priceLabel:'1,000円／人・時間', note:'スタジオ練習' },
   { id:'student', name:'学生パック',               kind:'perPersonDay',  unit:1000, priceLabel:'1,000円／人・日', note:'学生限定・1日単位' },
@@ -893,6 +933,8 @@ var state = {
   booked: [],               // {date,start,end,menuLabel,status}
   lessonWeekdays: [3,6],    // デモ初期値：水・土
   lessonDates: [],
+  lessonWeekdaysA: [3,6], lessonDatesA: [],
+  lessonWeekdaysB: [], lessonDatesB: [],
   closedDates: [],
   demoReservations: [],
   adminUnlocked: false,
@@ -971,6 +1013,35 @@ function isLessonDayStr(s){
   if (state.lessonDates.indexOf(s)>=0) return true;
   return state.lessonWeekdays.indexOf(parseDate(s).getDay())>=0;
 }
+function lessonGroupOf(s){
+  var g=parseDate(s).getDay();
+  var a=state.lessonDatesA.indexOf(s)>=0||state.lessonWeekdaysA.indexOf(g)>=0;
+  var b=state.lessonDatesB.indexOf(s)>=0||state.lessonWeekdaysB.indexOf(g)>=0;
+  return a&&b?'AB':a?'A':b?'B':null;
+}
+function isLessonDayForMenu(s,menu){
+  if(!menu||menu.kind!=='lesson') return false;
+  var g=lessonGroupOf(s);
+  return g==='AB'||g===menu.group;
+}
+function syncLessonUnion(){
+  var u=function(x,y){ var o=[]; x.concat(y).forEach(function(v){ if(o.indexOf(v)<0) o.push(v); }); return o; };
+  state.lessonWeekdays=u(state.lessonWeekdaysA,state.lessonWeekdaysB);
+  state.lessonDates=u(state.lessonDatesA,state.lessonDatesB);
+}
+function applySettings(j){
+  if(!j) return;
+  if(('lessonWeekdaysA' in j)||('lessonDatesA' in j)){
+    state.lessonWeekdaysA=j.lessonWeekdaysA||[]; state.lessonDatesA=j.lessonDatesA||[];
+    state.lessonWeekdaysB=j.lessonWeekdaysB||[]; state.lessonDatesB=j.lessonDatesB||[];
+  } else if(('lessonWeekdays' in j)||('lessonDates' in j)){
+    state.lessonWeekdaysA=(j.lessonWeekdays||[]).slice(); state.lessonDatesA=(j.lessonDates||[]).slice();
+    state.lessonWeekdaysB=(j.lessonWeekdays||[]).slice(); state.lessonDatesB=(j.lessonDates||[]).slice();
+  }
+  if(j.closedDates) state.closedDates=j.closedDates;
+  syncLessonUnion();
+}
+
 function isClosedStr(s){ return state.closedDates.indexOf(s)>=0; }
 function dayBookings(s){
   return state.booked.filter(function(b){ return b.date===s; })
@@ -1001,7 +1072,7 @@ function dayState(s){
   var list=dayBookings(s);
   var freeMin=0;
   freeRanges(s).forEach(function(r){ freeMin+=r.end-r.start; });
-  var base={lesson:lesson,bookings:list,freeMin:freeMin};
+  var base={lesson:lesson,lessonGroup:lessonGroupOf(s),bookings:list,freeMin:freeMin};
   function out(mark,cls,disabled,reason){
     base.mark=mark; base.cls=cls; base.disabled=disabled; base.reason=reason; return base;
   }
@@ -1009,7 +1080,7 @@ function dayState(s){
   if (isClosedStr(s)) return out('×','full',true,'closed');
   var avail = freeMin<=0 ? ['×','full'] : list.length ? ['△','part'] : ['○','ok'];
   if (lesson && state.userType!=='student') return out(avail[0],avail[1],true,'lessonOnly');
-  if (menu.kind==='lesson' && !lesson) return out(avail[0],avail[1],true,'notLessonDay');
+  if (menu.kind==='lesson' && !isLessonDayForMenu(s,menu)) return out(avail[0],avail[1],true,'notLessonDay');
   if (freeMin<=0) return out('×','full',true,'full');
   return out(avail[0],avail[1],false,'');
 }
@@ -1021,9 +1092,7 @@ function apiGetAvailability(){
     .then(function(j){
       if (!j.ok) throw new Error(j.error||'取得に失敗しました');
       state.booked=j.booked||[];
-      state.lessonWeekdays=j.lessonWeekdays||[];
-      state.lessonDates=j.lessonDates||[];
-      state.closedDates=j.closedDates||[];
+      applySettings(j);
     });
 }
 function apiPost(body){
@@ -1064,7 +1133,7 @@ function renderMenus(){
       seenLesson=true;
       var lh=document.createElement('div');
       lh.className='menu-group-label';
-      lh.innerHTML='レッスン科目<small>レッスン日（黄色）のみ予約できます</small>';
+      lh.innerHTML='レッスン科目<small>科目ごとのレッスン日のみ予約できます</small>';
       grid.appendChild(lh);
     }
     if (state.userType==='student' && m.kind!=='lesson' && !seenStudio){
@@ -1119,8 +1188,10 @@ function renderCalendar(){
       var st=dayState(s);
       var b=document.createElement('button');
       // 予約できない日もタップして予約状況を見られるよう、disabledにはしない
-      b.className='day'+(st.lesson?' lesson':'')+(state.selectedDate===s?' selected':'')+(st.disabled?' unbookable':'');
-      var tag = st.lesson ? '<span class="d-tag">生専用</span>' : '';
+      b.className='day'+(st.lessonGroup?' lesson lesson-'+st.lessonGroup.toLowerCase():'')+(state.selectedDate===s?' selected':'')+(st.disabled?' unbookable':'');
+      var tag = st.lessonGroup==='A' ? '<span class="d-tag tag-a">サックス系</span>'
+        : st.lessonGroup==='B' ? '<span class="d-tag tag-b">三味線</span>'
+        : st.lessonGroup==='AB' ? '<span class="d-tag tag-a">サックス系</span><span class="d-tag tag-b">三味線</span>' : '';
       var freeLabel='';
       if (st.reason==='closed') freeLabel='休み';
       else if (st.reason==='past') freeLabel='';
@@ -1129,7 +1200,7 @@ function renderCalendar(){
       b.innerHTML='<span class="d-num">'+day+'</span>'+
         '<span class="d-mark '+st.cls+'">'+st.mark+'</span>'+
         (freeLabel?'<span class="d-free">'+freeLabel+'</span>':'')+tag;
-      b.setAttribute('aria-label', jpDate(s)+(st.lesson?' レッスン日（生専用）':'')+
+      b.setAttribute('aria-label', jpDate(s)+(st.lessonGroup==='A'?' サックス系レッスン日（生専用）':st.lessonGroup==='B'?' 三味線レッスン日（生専用）':st.lessonGroup==='AB'?' レッスン日（両方・生専用）':'')+
         (freeLabel?' '+freeLabel:'')+'。タップで予約状況を表示');
       b.addEventListener('click',function(){
         state.selectedDate=s;
@@ -1160,7 +1231,7 @@ function renderDayInfo(){
   if (!s){
     el.innerHTML='<div class="di-empty">日付をタップしてください'+
       '<small>その日の空き時間と予約状況が、ここに大きく表示されます。'+
-      (state.userType!=='student' ? '黄色の日はレッスン日（生専用）のため、一般の方はご利用いただけませんが、状況は確認できます。' : '')+
+      (state.userType!=='student' ? '色の付いた日はレッスン日（生専用）のため、一般の方はご利用いただけませんが、状況は確認できます。' : '')+
       '</small></div>';
     return;
   }
@@ -1178,12 +1249,12 @@ function renderDayInfo(){
   else { statusText='○ 終日空き（'+(st.freeMin/60)+'時間）'; statusCls='ok'; }
 
   var html='<div class="di-head"><span class="di-date">'+esc(jpDate(s))+'</span>'+
-    (st.lesson?'<span class="badge student">レッスン日・生専用</span>':'')+
+    (st.lessonGroup==='A'?'<span class="badge lesson-a">サックス系レッスン日・生専用</span>':st.lessonGroup==='B'?'<span class="badge lesson-b">三味線レッスン日・生専用</span>':st.lessonGroup==='AB'?'<span class="badge lesson-a">サックス系レッスン日</span><span class="badge lesson-b">三味線レッスン日</span>':'')+
     '<span class="di-status '+statusCls+'">'+esc(statusText)+'</span></div>';
 
   var note='';
   if (st.reason==='lessonOnly') note='この日はレッスン日（生専用）のため、一般の方は予約できません。予約状況の確認のみできます。';
-  else if (st.reason==='notLessonDay') note='レッスンはレッスン日（黄色の日）のみ予約できます。この日のスタジオ予約状況を表示しています。';
+  else if (st.reason==='notLessonDay') note='レッスンは科目ごとのレッスン日（サックス系は青の日、三味線はピンクの日）のみ予約できます。この日のスタジオ予約状況を表示しています。';
   else if (st.reason==='closed') note='この日は休みのため予約できません。';
   else if (st.reason==='past') note='この日は過ぎています。';
   else if (dayMenu && list.length) note='このメニューは1日単位のため、既に予約がある日は予約できません。';
@@ -1357,8 +1428,8 @@ function validateSelection(){
   if (isClosedStr(s)) return { ok:false, error:'その日は休みです。' };
   if (isLessonDayStr(s) && state.userType!=='student')
     return { ok:false, error:'その日はレッスン日（生専用）のため、一般の方は予約できません。' };
-  if (m.kind==='lesson' && !isLessonDayStr(s))
-    return { ok:false, error:'レッスンはレッスン日（黄色の日）のみ予約できます。' };
+  if (m.kind==='lesson' && !isLessonDayForMenu(s,m))
+    return { ok:false, error:'レッスンは科目ごとのレッスン日（サックス系は青の日、三味線はピンクの日）のみ予約できます。' };
   if (toMin(t.end)>CLOSE_HOUR*60)
     return { ok:false, error:'終了時刻が営業終了（'+CLOSE_HOUR+':00）を超えています。開始時刻か利用時間を調整してください。' };
   var hit=overlaps(s,t.start,t.end);
@@ -1562,9 +1633,7 @@ function loadAdmin(){
   return apiPost({action:'adminList',passcode:state.passcode}).then(function(j){
     if (!j.ok) throw new Error(j.error||'取得に失敗しました');
     state.adminList=j.reservations||[];
-    state.lessonWeekdays=j.lessonWeekdays||[];
-    state.lessonDates=j.lessonDates||[];
-    state.closedDates=j.closedDates||[];
+    applySettings(j);
     renderAdmin(); renderSettingsForm();
   });
 }
@@ -1645,11 +1714,14 @@ function adminAction(act,id){
 /* ---------- admin settings ---------- */
 function renderSettingsForm(){
   var names=['日','月','火','水','木','金','土'];
-  $('weekdayRow').innerHTML=names.map(function(n,i){
-    var checked=state.lessonWeekdays.indexOf(i)>=0?' checked':'';
+  var row=function(elId,arr){ var el=$(elId); if(!el) return; el.innerHTML=names.map(function(n,i){
+    var checked=arr.indexOf(i)>=0?' checked':'';
     return '<label><input type="checkbox" value="'+i+'"'+checked+' aria-label="'+n+'曜日をレッスン日にする">'+n+'曜</label>';
-  }).join('');
-  renderChips('lessonDateChips', state.lessonDates, 'lesson');
+  }).join(''); };
+  row('weekdayRowA', state.lessonWeekdaysA);
+  row('weekdayRowB', state.lessonWeekdaysB);
+  renderChips('lessonDateChipsA', state.lessonDatesA, 'lessonA');
+  renderChips('lessonDateChipsB', state.lessonDatesB, 'lessonB');
   renderChips('closedDateChips', state.closedDates, 'closed');
 }
 function renderChips(elId, dates, kind){
@@ -1661,19 +1733,24 @@ function renderChips(elId, dates, kind){
   }).join('');
   el.querySelectorAll('button').forEach(function(b){
     b.addEventListener('click',function(){
-      var arr = b.dataset.kind==='lesson' ? state.lessonDates : state.closedDates;
+      var arr = b.dataset.kind==='lessonA' ? state.lessonDatesA : b.dataset.kind==='lessonB' ? state.lessonDatesB : state.closedDates;
       var i=arr.indexOf(b.dataset.date);
-      if (i>=0) arr.splice(i,1);
+      if (i>=0){ arr.splice(i,1); syncLessonUnion(); }
       renderSettingsForm();
     });
   });
 }
-$('addLessonDate').addEventListener('click',function(){
-  var v=$('lessonDateIn').value;
-  if (!v){ toast('日付を選んでください'); return; }
-  if (state.lessonDates.indexOf(v)<0) state.lessonDates.push(v);
-  $('lessonDateIn').value=''; renderSettingsForm();
-});
+var bindAddLesson=function(btnId,inId,key){
+  var b=$(btnId); if(!b) return;
+  b.addEventListener('click',function(){
+    var v=$(inId).value;
+    if (!v){ toast('日付を選んでください'); return; }
+    if (state[key].indexOf(v)<0) state[key].push(v);
+    $(inId).value=''; syncLessonUnion(); renderSettingsForm();
+  });
+};
+bindAddLesson('addLessonDateA','lessonDateInA','lessonDatesA');
+bindAddLesson('addLessonDateB','lessonDateInB','lessonDatesB');
 $('addClosedDate').addEventListener('click',function(){
   var v=$('closedDateIn').value;
   if (!v){ toast('日付を選んでください'); return; }
@@ -1681,15 +1758,18 @@ $('addClosedDate').addEventListener('click',function(){
   $('closedDateIn').value=''; renderSettingsForm();
 });
 $('saveSettingsBtn').addEventListener('click',function(){
-  var weekdays=[];
-  $('weekdayRow').querySelectorAll('input:checked').forEach(function(c){ weekdays.push(+c.value); });
-  state.lessonWeekdays=weekdays;
+  var collect=function(elId){ var out=[]; $(elId).querySelectorAll('input:checked').forEach(function(c){ out.push(+c.value); }); return out; };
+  state.lessonWeekdaysA=collect('weekdayRowA');
+  state.lessonWeekdaysB=collect('weekdayRowB');
+  syncLessonUnion();
   var apply=function(msg){
     toast(msg);
       renderCalendar(); updateForm();
   };
   if (!isLive()){ apply('設定を反映しました（デモのため保存はされません）'); return; }
   apiPost({action:'saveSettings',passcode:state.passcode,
+    lessonWeekdaysA:state.lessonWeekdaysA,lessonDatesA:state.lessonDatesA,
+    lessonWeekdaysB:state.lessonWeekdaysB,lessonDatesB:state.lessonDatesB,
     lessonWeekdays:state.lessonWeekdays,lessonDates:state.lessonDates,closedDates:state.closedDates})
     .then(function(j){
       if (j.ok) apply('設定を保存しました');
@@ -1807,7 +1887,7 @@ function stepReady(){
     var st = dayState(state.selectedDate);
     if (st.disabled){
       var why = st.reason==='lessonOnly' ? 'レッスン日は生専用です'
-        : st.reason==='notLessonDay' ? 'レッスンは黄色の日だけです'
+        : st.reason==='notLessonDay' ? 'レッスンは科目の色の日だけです'
         : st.reason==='closed' ? 'この日は休みです'
         : st.reason==='past' ? '過ぎた日です' : 'この日は満員です';
       return { ok:false, label:why };
